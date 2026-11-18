@@ -1,0 +1,137 @@
+/*
+ * Design tokens — the ONE place visual values are defined.
+ *
+ * There is no Figma file for this project yet. Everything in here is a
+ * placeholder scale, but it is the contract the components are written against:
+ * when the real design arrives, only this file changes (plus the Tailwind theme
+ * mapping below), and Button/Card/TranscriptLine/… keep working. Re-skinning by
+ * editing component classNames instead would touch dozens of files and is how
+ * placeholder styling ends up permanent.
+ *
+ * Two layers on purpose:
+ *   --jp-*      raw primitives (palette, scale, timing) — rarely used directly
+ *   --color-*   semantic aliases consumed by Tailwind utilities
+ */
+
+@theme {
+  /* Type scale — Japanese text needs a larger minimum than Latin: kana at 12px
+     is unreadable, and furigana sits under the main line. */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+
+  /* Japanese-first font stack. The Latin fallbacks matter: Vietnamese diacritics
+     must render in the same line as kana without a font swap mid-sentence. */
+  --font-sans: var(--jp-font-latin), "Hiragino Kaku Gothic ProN", "Yu Gothic UI",
+    "Meiryo", "MS PGothic", "Noto Sans JP", system-ui, sans-serif;
+  --font-ja: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", "Noto Sans JP",
+    "MS PGothic", var(--jp-font-latin), system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, monospace;
+
+  /* Surfaces and text */
+  --color-canvas: var(--jp-neutral-0);
+  --color-surface: var(--jp-neutral-50);
+  --color-surface-raised: var(--jp-neutral-0);
+  --color-line: var(--jp-neutral-200);
+  --color-ink: var(--jp-neutral-900);
+  --color-ink-muted: var(--jp-neutral-600);
+  --color-ink-subtle: var(--jp-neutral-400);
+
+  /* Brand — indigo placeholder, not a design decision */
+  --color-brand: var(--jp-brand-600);
+  --color-brand-hover: var(--jp-brand-700);
+  --color-brand-soft: var(--jp-brand-50);
+  --color-on-brand: #ffffff;
+
+  /* Learning semantics. These are load-bearing: a flashcard answer, a score band
+     and a transcript error all read from here, so colour meaning stays stable
+     even if the palette is replaced wholesale. */
+  --color-correct: #15803d;
+  --color-correct-soft: #dcfce7;
+  --color-incorrect: #b91c1c;
+  --color-incorrect-soft: #fee2e2;
+  --color-partial: #b45309;
+  --color-partial-soft: #fef3c7;
+  --color-retry: #0e7490; /* low-confidence audio: re-record, never a number */
+  --color-retry-soft: #cffafe;
+
+  /* Pronunciation score bands, shared by PronunciationScore and the weakness
+     dashboard so 70 reads the same colour on both screens. */
+  --color-score-high: #15803d;
+  --color-score-mid: #b45309;
+  --color-score-low: #b91c1c;
+  --color-score-na: var(--jp-neutral-300); /* pitch_score = null → not "0" */
+
+  /* Transcript: active line, spoken word, upcoming line */
+  --color-caption-active: var(--jp-brand-700);
+  --color-caption-spoken: var(--jp-brand-400);
+  --color-caption-idle: var(--jp-neutral-500);
+  --color-caption-next: var(--jp-neutral-700);
+
+  /* Kanji vs kana: readings are instructional text, the kanji is the target */
+  --color-kanji: var(--jp-neutral-900);
+  --color-kana-hint: var(--jp-neutral-500);
+
+  /* Spacing, radius, motion */
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --radius-pill: 999px;
+  --jp-tap-target: 44px; /* recording controls get used mid-sentence, by ear */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Layering — karaoke caption over video, toast over modal */
+  --z-caption: 20;
+  --z-player-controls: 30;
+  --z-modal: 50;
+  --z-toast: 60;
+}
+
+:root {
+  --jp-font-latin: -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+
+  --jp-neutral-0: #ffffff;
+  --jp-neutral-50: #f8fafc;
+  --jp-neutral-100: #f1f5f9;
+  --jp-neutral-200: #e2e8f0;
+  --jp-neutral-300: #cbd5e1;
+  --jp-neutral-400: #94a3b8;
+  --jp-neutral-500: #64748b;
+  --jp-neutral-600: #475569;
+  --jp-neutral-700: #334155;
+  --jp-neutral-900: #0f172a;
+
+  --jp-brand-50: #eef2ff;
+  --jp-brand-400: #818cf8;
+  --jp-brand-600: #4f46e5;
+  --jp-brand-700: #4338ca;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --jp-neutral-0: #0b1120;
+    --jp-neutral-50: #131c2e;
+    --jp-neutral-100: #1c2740;
+    --jp-neutral-200: #2b3a58;
+    --jp-neutral-300: #405274;
+    --jp-neutral-400: #8ea0be;
+    --jp-neutral-500: #a9b8d1;
+    --jp-neutral-600: #c4d0e4;
+    --jp-neutral-700: #dde5f1;
+    --jp-neutral-900: #f5f8fd;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

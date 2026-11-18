@@ -1,0 +1,53 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+@import "../styles/news-reader.css";
+
+/*
+ * Base layer only. Component styling lives with the components (Tailwind
+ * utilities reading the semantic colour tokens above), so replacing the design
+ * with a real Figma theme is a tokens.css edit, not a sweep through JSX.
+ */
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    /* Shadowing and dictation are read at arm's length on a laptop; the browser
+       default 16px makes kana furigana unreadable for many learners. */
+    font-size: 16px;
+  }
+
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Japanese runs need looser tracking and more line-height than Latin: dense
+     kana plus a furigana line collides at the default leading. */
+  :lang(ja) {
+    font-family: var(--font-ja);
+    line-height: 1.75;
+    letter-spacing: 0.01em;
+  }
+
+  :lang(vi) {
+    line-height: 1.6;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  /* Ruby text (furigana) is a core part of this product's UI, not decoration. */
+  ruby {
+    ruby-position: over;
+  }
+
+  rt {
+    font-size: 0.62em;
+    color: var(--color-kana-hint);
+    font-variant-east-asian: ruby;
+  }
+}

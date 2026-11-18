@@ -1,0 +1,137 @@
+[
+  {
+    "id": "0362e275d218967b0d7c8d591c8a9352",
+    "title": "消したデータも証拠になる？",
+    "titleReading": "けしたデータもしょうこになる？",
+    "category": "Xã hội",
+    "level": "N3",
+    "readMinutes": 4,
+    "displayDate": "Bài đọc tham khảo",
+    "sourceName": "Todaii Japanese",
+    "sourceUrl": "https://japanese.todaiinews.com/vi/news/0362e275d218967b0d7c8d591c8a9352",
+    "summary": "Cơ quan quản lý xuất nhập cảnh Nhật Bản dự định dùng công nghệ khôi phục dữ liệu điện thoại và máy tính để hỗ trợ điều tra lao động bất hợp pháp.",
+    "heroKicker": "NHẬT BẢN · CHÍNH SÁCH XÃ HỘI",
+    "heroCaption": "Dữ liệu số có thể trở thành manh mối trong một cuộc điều tra.",
+    "paragraphs": [
+      {
+        "tokens": [
+          { "text": "出入国在留管理庁", "reading": "しゅつにゅうこくざいりゅうかんりちょう", "vocabularyId": "immigration-agency" },
+          { "text": "は、" },
+          { "text": "不法就労", "reading": "ふほうしゅうろう", "vocabularyId": "illegal-work" },
+          { "text": "の" },
+          { "text": "調査", "reading": "ちょうさ", "vocabularyId": "investigation" },
+          { "text": "を強めるため、スマートフォンやパソコンのデータを" },
+          { "text": "復元", "reading": "ふくげん", "vocabularyId": "recovery" },
+          { "text": "する技術を" },
+          { "text": "導入", "reading": "どうにゅう", "vocabularyId": "introduction" },
+          { "text": "する方針を示しました。" }
+        ],
+        "romaji": "Shutsunyūkoku zairyū kanrichō wa, fuhō shūrō no chōsa o tsuyomeru tame, sumātofon ya pasokon no dēta o fukugen suru gijutsu o dōnyū suru hōshin o shimashita.",
+        "translation": "Cơ quan Quản lý Xuất nhập cảnh và Lưu trú Nhật Bản đưa ra kế hoạch áp dụng công nghệ khôi phục dữ liệu điện thoại, máy tính để tăng cường điều tra lao động bất hợp pháp."
+      },
+      {
+        "tokens": [
+          { "text": "関連する" },
+          { "text": "予算", "reading": "よさん", "vocabularyId": "budget" },
+          { "text": "として、2027年度に" },
+          { "text": "5,000万円", "reading": "ごせんまんえん", "vocabularyId": "budget-amount" },
+          { "text": "を求める方針です。これまでは" },
+          { "text": "雇用契約書", "reading": "こようけいやくしょ", "vocabularyId": "employment-contract" },
+          { "text": "がないことや、仕事のメッセージが削除されていることから、" },
+          { "text": "雇用主", "reading": "こようぬし", "vocabularyId": "employer" },
+          { "text": "や" },
+          { "text": "仲介業者", "reading": "ちゅうかいぎょうしゃ", "vocabularyId": "broker" },
+          { "text": "の関わりを確かめにくい場合がありました。" }
+        ],
+        "romaji": "Kanren suru yosan to shite, nisen nijūnana nendo ni gosenman-en o motomeru hōshin desu. Kore made wa koyō keiyakusho ga nai koto ya, shigoto no messēji ga sakujo sarete iru koto kara, koyōnushi ya chūkai gyōsha no kakawari o tashikame nikui baai ga arimashita.",
+        "translation": "Khoản ngân sách liên quan dự kiến là 50 triệu yên cho năm tài chính 2027. Trước đây, việc xác định vai trò của chủ lao động hoặc bên môi giới đôi khi khó khăn vì thiếu hợp đồng lao động hay tin nhắn công việc đã bị xóa."
+      },
+      {
+        "tokens": [
+          { "text": "消されたデータから仕事に関する情報が見つかれば、調査の手がかりになる可能性があります。新しい技術がどのように使われるのか、今後の動きが注目されています。" }
+        ],
+        "romaji": "Kesareta dēta kara shigoto ni kansuru jōhō ga mitsukareba, chōsa no tegakari ni naru kanōsei ga arimasu. Atarashii gijutsu ga dono yō ni tsukawareru no ka, kongo no ugoki ga chūmoku sarete imasu.",
+        "translation": "Nếu tìm thấy thông tin công việc trong dữ liệu đã xóa, chúng có thể trở thành manh mối điều tra. Cách công nghệ mới được sử dụng sẽ là điều cần theo dõi."
+      }
+    ],
+    "vocabulary": [
+      {
+        "id": "illegal-work",
+        "word": "不法就労",
+        "reading": "ふほうしゅうろう",
+        "romaji": "fuhō shūrō",
+        "meaning": "lao động bất hợp pháp",
+        "partOfSpeech": "Danh từ",
+        "level": "N2",
+        "example": "不法就労を防ぐための対策を考える。",
+        "exampleTranslation": "Suy nghĩ biện pháp để ngăn lao động bất hợp pháp."
+      },
+      {
+        "id": "recovery",
+        "word": "復元",
+        "reading": "ふくげん",
+        "romaji": "fukugen",
+        "meaning": "khôi phục, phục hồi",
+        "partOfSpeech": "Danh từ · Động từ する",
+        "level": "N2",
+        "example": "消したファイルを復元できました。",
+        "exampleTranslation": "Tôi đã khôi phục được tệp đã xóa."
+      },
+      {
+        "id": "investigation",
+        "word": "調査",
+        "reading": "ちょうさ",
+        "romaji": "chōsa",
+        "meaning": "điều tra, khảo sát",
+        "partOfSpeech": "Danh từ · Động từ する",
+        "level": "N3",
+        "example": "原因を詳しく調査します。",
+        "exampleTranslation": "Chúng tôi sẽ điều tra kỹ nguyên nhân."
+      },
+      {
+        "id": "employment-contract",
+        "word": "雇用契約書",
+        "reading": "こようけいやくしょ",
+        "romaji": "koyō keiyakusho",
+        "meaning": "hợp đồng lao động",
+        "partOfSpeech": "Danh từ",
+        "level": "N2",
+        "example": "雇用契約書の内容を確認してください。",
+        "exampleTranslation": "Hãy kiểm tra nội dung hợp đồng lao động."
+      },
+      {
+        "id": "employer",
+        "word": "雇用主",
+        "reading": "こようぬし",
+        "romaji": "koyōnushi",
+        "meaning": "chủ lao động, người sử dụng lao động",
+        "partOfSpeech": "Danh từ",
+        "level": "N2",
+        "example": "雇用主は安全な職場を作る責任がある。",
+        "exampleTranslation": "Chủ lao động có trách nhiệm tạo nơi làm việc an toàn."
+      },
+      {
+        "id": "introduction",
+        "word": "導入",
+        "reading": "どうにゅう",
+        "romaji": "dōnyū",
+        "meaning": "sự đưa vào, áp dụng",
+        "partOfSpeech": "Danh từ · Động từ する",
+        "level": "N3",
+        "example": "新しいシステムを導入しました。",
+        "exampleTranslation": "Chúng tôi đã áp dụng hệ thống mới."
+      }
+    ],
+    "quiz": {
+      "question": "Cơ quan Nhật Bản dự định áp dụng công nghệ mới để làm gì?",
+      "options": [
+        "Khôi phục dữ liệu số để hỗ trợ điều tra",
+        "Tự động gia hạn hợp đồng lao động",
+        "Dịch tin nhắn sang nhiều ngôn ngữ",
+        "Thay thế toàn bộ thủ tục xuất nhập cảnh"
+      ],
+      "answerIndex": 0,
+      "explanation": "Bài đọc nói về kế hoạch dùng công nghệ khôi phục dữ liệu điện thoại và máy tính trong quá trình điều tra."
+    }
+  }
+]
