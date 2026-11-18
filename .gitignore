@@ -1,0 +1,62 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.venv-*/
+venv/
+*.egg-info/
+.uv/
+
+# Build output
+.next/
+out/
+dist/
+build/
+storyboard/
+*.tsbuildinfo
+
+# Test / tooling caches
+coverage/
+pytest-of-*/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.playwright-mcp/
+playwright-report/
+test-results/
+
+# Local secrets and env — .env.example is the tracked template
+.env
+.env.*
+!.env.example
+
+# Local data volumes and heavy assets (never in git)
+/local-data/
+/docker-data/
+/pgdata/
+/.pgdata/
+/minio-data/
+/redis-data/
+data/whisper/
+data/models/
+*.log
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+
+# Agent / scratch
+.qoder/scratch/
+scratch/
+tmp/
+*.bak

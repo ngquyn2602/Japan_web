@@ -1,0 +1,18 @@
+{
+  "name": "japan-web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Nen tang hoc tieng Nhat cho nguoi Viet — tu vung, ngu phap, nghe, phat am, shadowing",
+  "workspaces": [
+    "apps/web",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "preflight": "node scripts/preflight.mjs",
+    "preflight:strict": "node scripts/preflight.mjs --strict",
+    "preflight:json": "node scripts/preflight.mjs --json"
+  }
+}

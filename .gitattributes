@@ -1,0 +1,45 @@
+# Normalise line endings to LF in the index.
+# Without this, Windows checkouts write CRLF, and row_content_hash (sha256 of a
+# canonical payload that includes file-derived text) plus prettier diffs become
+# checkout-dependent. Fixing this after seed data exists is a painful rehash.
+* text=auto eol=lf
+
+# Shell scripts must stay LF or bash on Linux rejects them (\r command not found).
+*.sh text eol=lf
+Dockerfile* text eol=lf
+*.bash text eol=lf
+
+# Windows-native files need CRLF to be readable in Notepad / PowerShell 5.
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binaries: never touch bytes.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+
+# Audio/video: git must not attempt diff or line-ending conversion on these.
+*.mp3 binary
+*.m4a binary
+*.aac binary
+*.ogg binary
+*.opus binary
+*.wav binary
+*.webm binary
+*.mp4 binary
+*.mov binary
+*.mkv binary
+
+# Generated OpenAPI artefacts are JSON: diffable text, but mark merge driver intent.
+packages/api-client/generated/** linguist-generated=true
+apps/web/src/lib/api/schema.d.ts linguist-generated=true
