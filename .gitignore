@@ -36,6 +36,7 @@ test-results/
 
 # Local data volumes and heavy assets (never in git)
 apps/web/.data/
+apps/api/.data/
 /local-data/
 /docker-data/
 /pgdata/

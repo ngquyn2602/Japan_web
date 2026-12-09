@@ -1,0 +1,93 @@
+"""Typed application settings loaded from environment variables."""
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+REPO_ROOT = Path(__file__).resolve().parents[4]
+DEFAULT_SQLITE_PATH = REPO_ROOT / "apps" / "api" / ".data" / "kotoba_api.db"
+
+
+class Settings(BaseSettings):
+    """Typed configuration for the Kotoba FastAPI backend."""
+
+    model_config = SettingsConfigDict(
+        env_file=(str(REPO_ROOT / ".env"), ".env"),
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    app_name: str = "kotoba-api"
+    app_version: str = "2.0.0"
+    app_env: str = Field(default="development", alias="APP_ENV")
+    log_level: str = Field(default="INFO", alias="LOG_LEVEL")
+
+    # CORS
+    cors_origins_raw: str = Field(
+        default="http://localhost:3001,http://127.0.0.1:3001",
+        alias="CORS_ORIGINS",
+    )
+
+    # Database (uses SQLite local file by default, or PostgreSQL via KOTOBADB_URL / DATABASE_URL_SYNC)
+    database_url_sync: str = Field(
+        default=f"sqlite:///{DEFAULT_SQLITE_PATH.as_posix()}",
+        alias="KOTOBA_DATABASE_URL",
+    )
+
+    # Auth / OTP / Sessions
+    jwt_secret: str = Field(
+        default="local_dev_jwt_secret_min_32_chars_change_me",
+        alias="JWT_SECRET",
+    )
+    otp_pepper: str = Field(
+        default="kotoba_local_dev_otp_pepper_change_me",
+        alias="AUTH_SECRET",
+    )
+    access_token_ttl_minutes: int = Field(default=15, alias="ACCESS_TOKEN_TTL_MINUTES")
+    refresh_token_ttl_days: int = Field(default=30, alias="REFRESH_TOKEN_TTL_DAYS")
+    cookie_secure: bool = Field(default=False, alias="COOKIE_SECURE")
+    session_cookie_name: str = "kotoba_api_session"
+
+    otp_ttl_seconds: int = 300
+    otp_max_attempts: int = 5
+    otp_resend_cooldown_seconds: int = 45
+    otp_email_limit_15m: int = 5
+    otp_ip_limit_15m: int = 10
+    demo_otp_code: str = Field(default="", alias="DEMO_OTP_CODE")
+
+    # Mailer
+    email_provider: str = Field(default="console", alias="EMAIL_PROVIDER")
+    email_from: str = Field(default="Kotoba <no-reply@kotoba.local>", alias="EMAIL_FROM")
+    resend_api_key: str = Field(default="", alias="RESEND_API_KEY")
+    smtp_host: str = Field(default="", alias="SMTP_HOST")
+    smtp_port: int = Field(default=587, alias="SMTP_PORT")
+    smtp_user: str = Field(default="", alias="SMTP_USER")
+    smtp_pass: str = Field(default="", alias="SMTP_PASS")
+    smtp_secure: bool = Field(default=False, alias="SMTP_SECURE")
+
+    # AI Service
+    ai_provider: str = Field(default="", alias="AI_PROVIDER")
+    ai_model: str = Field(default="", alias="AI_MODEL")
+    gemini_api_key: str = Field(default="", alias="GEMINI_API_KEY")
+    openai_api_key: str = Field(default="", alias="OPENAI_API_KEY")
+    ai_rate_limit_per_hour: int = Field(default=30, alias="AI_RATE_LIMIT_PER_HOUR")
+
+    @property
+    def cors_origins(self) -> list[str]:
+        origins = [o.strip() for o in self.cors_origins_raw.split(",") if o.strip()]
+        # Always include 127.0.0.1 equivalent for local browser testing
+        if "http://localhost:3001" in origins and "http://127.0.0.1:3001" not in origins:
+            origins.append("http://127.0.0.1:3001")
+        return origins
+
+    @property
+    def is_production(self) -> bool:
+        return self.app_env.strip().lower() == "production"
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    """Return cached settings instance."""
+    return Settings()

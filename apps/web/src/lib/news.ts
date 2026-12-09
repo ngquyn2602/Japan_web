@@ -16,7 +16,8 @@ export async function loadNews(): Promise<{
     });
 
     if (response.ok) {
-      const articles = (await response.json()) as NewsArticle[];
+      const payload = (await response.json()) as NewsArticle[] | { ok?: boolean; data?: NewsArticle[] };
+      const articles = Array.isArray(payload) ? payload : payload.data ?? [];
       if (articles.length > 0) return { articles, apiConnected: true };
     }
   } catch {
