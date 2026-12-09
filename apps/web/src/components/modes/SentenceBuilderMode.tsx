@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { SentenceBuilderItem } from "@/types";
 import { CheckIcon, XIcon, RotateCcwIcon, VolumeIcon, ChevronRightIcon } from "../icons";
 import { playJapaneseSpeech } from "@/utils/speech";
@@ -15,21 +15,22 @@ export function SentenceBuilderMode({ items, audioRate, onAwardXp }: SentenceBui
   const [currentIndex, setCurrentIndex] = useState(0);
   const current = items[currentIndex];
 
-  const [availableTokens, setAvailableTokens] = useState<string[]>([]);
+  const [availableTokens, setAvailableTokens] = useState<string[]>(() =>
+    current ? [...current.tokens] : [],
+  );
   const [placedTokens, setPlacedTokens] = useState<string[]>([]);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
+  const [prevKey, setPrevKey] = useState(`${currentIndex}-${current?.id ?? ""}`);
 
-  useEffect(() => {
-    if (current) {
-      // Shuffle tokens initially
-      const shuffled = [...current.tokens].sort(() => Math.random() - 0.5);
-      setAvailableTokens(shuffled);
-      setPlacedTokens([]);
-      setIsSubmitted(false);
-      setIsCorrect(false);
-    }
-  }, [currentIndex, current]);
+  const nextKey = `${currentIndex}-${current?.id ?? ""}`;
+  if (nextKey !== prevKey) {
+    setPrevKey(nextKey);
+    setAvailableTokens(current ? [...current.tokens] : []);
+    setPlacedTokens([]);
+    setIsSubmitted(false);
+    setIsCorrect(false);
+  }
 
   if (!current) {
     return (

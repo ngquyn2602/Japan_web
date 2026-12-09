@@ -1,10 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import type { Route } from "next";
 import { useEffect, useMemo, useState } from "react";
 import type { ArticleVocabulary, JapaneseToken, NewsArticle } from "@/types/article";
+import type { JlptLevel } from "@/types";
+import { GRAMMAR_LIST, LISTENING_QUIZ_LIST, VOCABULARY_LIST } from "@/data/learningData";
 
 type Section = "read" | "dictionary" | "notebook" | "progress";
+
+const LEVELS: Array<JlptLevel | "ALL"> = ["ALL", "N5", "N4", "N3", "N2", "N1"];
+const LEVEL_STORAGE_KEY = "kotoba-level";
 
 const ICONS: Record<string, string> = {
   book: "M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z M4 5.5v16 M8 7h8 M8 11h7",
@@ -161,9 +167,15 @@ export function NewsReader({
   const article = articles[0];
   const [section, setSection] = useState<Section>("read");
   const [activeWordId, setActiveWordId] = useState<string | null>(article.vocabulary[0]?.id ?? null);
-  const [savedArticles, setSavedArticles] = useState<string[]>([]);
-  const [savedWords, setSavedWords] = useState<string[]>([]);
-  const [readArticles, setReadArticles] = useState<string[]>([]);
+  const [savedArticles, setSavedArticles] = useState<string[]>(() =>
+    typeof window !== "undefined" ? readStoredList("kotoba-saved-articles") : [],
+  );
+  const [savedWords, setSavedWords] = useState<string[]>(() =>
+    typeof window !== "undefined" ? readStoredList("kotoba-saved-words") : [],
+  );
+  const [readArticles, setReadArticles] = useState<string[]>(() =>
+    typeof window !== "undefined" ? readStoredList("kotoba-read-articles") : [],
+  );
   const [showFurigana, setShowFurigana] = useState(true);
   const [showRomaji, setShowRomaji] = useState(false);
   const [showTranslation, setShowTranslation] = useState(true);
@@ -172,12 +184,54 @@ export function NewsReader({
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [quizResult, setQuizResult] = useState<{ isCorrect: boolean; explanation: string } | null>(null);
   const [toast, setToast] = useState("");
+  const [level, setLevel] = useState<JlptLevel | "ALL">(() => {
+    if (typeof window === "undefined") return "ALL";
+    try {
+      const saved = window.localStorage.getItem(LEVEL_STORAGE_KEY);
+      if (saved && LEVELS.includes(saved as JlptLevel | "ALL")) return saved as JlptLevel | "ALL";
+    } catch {
+      // ignore
+    }
+    return "ALL";
+  });
+  const [authUser, setAuthUser] = useState<{ email: string; level: string | null } | null>(null);
 
   useEffect(() => {
-    setSavedArticles(readStoredList("kotoba-saved-articles"));
-    setSavedWords(readStoredList("kotoba-saved-words"));
-    setReadArticles(readStoredList("kotoba-read-articles"));
+    let active = true;
+    fetch("/api/auth/me", { credentials: "same-origin" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { authenticated?: boolean; user?: { email: string; level: string | null } } | null) => {
+        if (active && data?.authenticated && data.user) {
+          setAuthUser(data.user);
+        }
+      })
+      .catch(() => {
+        // Bỏ qua nếu chưa cấu hình hoặc offline
+      });
+    return () => {
+      active = false;
+    };
   }, []);
+
+  const selectLevel = (lvl: JlptLevel | "ALL") => {
+    setLevel(lvl);
+    try {
+      window.localStorage.setItem(LEVEL_STORAGE_KEY, lvl);
+    } catch {
+      // bỏ qua
+    }
+  };
+
+  const levelArticles = level === "ALL" ? articles : articles.filter((item) => item.level === level);
+  const todayArticle = levelArticles[0] ?? null;
+  const countForLevel = (list: Array<{ level: string }>) =>
+    level === "ALL" ? list.length : list.filter((item) => item.level === level).length;
+  const learningPaths = [
+    { title: "Từ vựng", desc: "Flashcard Hán-Việt, pitch accent, mẹo nhớ", icon: "🃏", href: `/practice?mode=flashcard&level=${level}`, count: countForLevel(VOCABULARY_LIST) },
+    { title: "Ngữ pháp", desc: "Cấu trúc và câu ví dụ theo cấp", icon: "📖", href: `/practice?mode=grammar&level=${level}`, count: countForLevel(GRAMMAR_LIST) },
+    { title: "Nghe hiểu", desc: "Nghe và chọn đáp án đúng", icon: "🎧", href: `/practice?mode=listening-quiz&level=${level}`, count: countForLevel(LISTENING_QUIZ_LIST) },
+    { title: "Đọc hiểu", desc: "Bài báo tiếng Nhật theo ngữ cảnh", icon: "📰", href: "#top", count: levelArticles.length, current: true },
+  ];
 
   useEffect(() => {
     window.localStorage.setItem("kotoba-saved-articles", JSON.stringify(savedArticles));
@@ -272,6 +326,16 @@ export function NewsReader({
     notify("Đã cập nhật tiến độ đọc.");
   };
 
+  const handleLogout = async () => {
+    try {
+      await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
+      setAuthUser(null);
+      notify("Đã đăng xuất khỏi tài khoản Kotoba.");
+    } catch {
+      notify("Không thể đăng xuất lúc này.");
+    }
+  };
+
   const selectSection = (nextSection: Section) => {
     setSection(nextSection);
     setSearchTerm("");
@@ -299,12 +363,45 @@ export function NewsReader({
           <span className={`api-indicator ${apiConnected ? "online" : "offline"}`} title={apiConnected ? "Đang lấy dữ liệu từ FastAPI" : "Đang dùng dữ liệu mẫu"}>
             <span />{apiConnected ? "API đang chạy" : "Bản xem trước"}
           </span>
-          <button type="button" className="profile-button" onClick={() => selectSection("progress")} aria-label="Xem tiến độ học">
-            <span className="profile-avatar">A</span>
-            <span className="profile-name">Học viên</span>
-          </button>
+          {authUser ? (
+            <>
+              <button type="button" className="profile-button" onClick={() => selectSection("progress")} aria-label="Xem tiến độ học">
+                <span className="profile-avatar">{authUser.email.slice(0, 1).toUpperCase()}</span>
+                <span className="profile-name">{authUser.email.split("@")[0]}</span>
+              </button>
+              <button type="button" className="top-link" onClick={() => void handleLogout()}>
+                Đăng xuất
+              </button>
+            </>
+          ) : (
+            <>
+              <button type="button" className="profile-button" onClick={() => selectSection("progress")} aria-label="Xem tiến độ học">
+                <span className="profile-avatar">A</span>
+                <span className="profile-name">Học viên</span>
+              </button>
+              <Link href="/login" className="top-link">
+                Đăng nhập
+              </Link>
+            </>
+          )}
         </div>
       </header>
+
+      <div className="level-strip" role="group" aria-label="Chọn cấp độ JLPT">
+        <span className="level-strip-label">CẤP ĐỘ JLPT</span>
+        {LEVELS.map((lvl) => (
+          <button
+            key={lvl}
+            type="button"
+            className={level === lvl ? "level-chip active" : "level-chip"}
+            aria-pressed={level === lvl}
+            onClick={() => selectLevel(lvl)}
+          >
+            {lvl}
+          </button>
+        ))}
+        <span className="level-strip-hint">Lọc bài đọc & lộ trình theo cấp</span>
+      </div>
 
       <div className="workspace" id="top">
         <aside className="left-rail">
@@ -317,15 +414,21 @@ export function NewsReader({
           </div>
 
           <div className="rail-section-title">
-            <span>BÀI ĐỌC HÔM NAY</span>
+            <span>BÀI ĐỌC HÔM NAY{level !== "ALL" ? ` · ${level}` : ""}</span>
             <span className="rail-dot" />
           </div>
-          <button type="button" className="today-article" onClick={() => selectSection("read")}>
-            <span className="today-tag">{article.level} · {article.readMinutes} PHÚT</span>
-            <span className="today-title" lang="ja">{article.title}</span>
-            <span className="today-summary">{article.summary}</span>
-            <span className="today-open">Mở bài đọc <Icon name="arrow" size={15} /></span>
-          </button>
+          {todayArticle ? (
+            <button type="button" className="today-article" onClick={() => selectSection("read")}>
+              <span className="today-tag">{todayArticle.level} · {todayArticle.readMinutes} PHÚT</span>
+              <span className="today-title" lang="ja">{todayArticle.title}</span>
+              <span className="today-summary">{todayArticle.summary}</span>
+              <span className="today-open">Mở bài đọc <Icon name="arrow" size={15} /></span>
+            </button>
+          ) : (
+            <div className="today-empty">
+              Chưa có bài đọc cấp {level} — đang biên soạn. Chọn <strong>Tất cả</strong> để xem bài hiện có.
+            </div>
+          )}
 
           <div className="rail-footer-card">
             <span className="mini-label">MỤC TIÊU HÔM NAY</span>
@@ -338,6 +441,24 @@ export function NewsReader({
         <main className="main-content">
           {section === "read" && (
             <>
+              <section className="path-grid" aria-label="Lộ trình học theo cấp độ">
+                {learningPaths.map((path) =>
+                  path.current ? (
+                    <button key={path.title} type="button" className="path-card" onClick={() => selectSection("read")}>
+                      <span className="path-icon">{path.icon}</span>
+                      <span className="path-body"><strong>{path.title}</strong><small>{path.desc}</small></span>
+                      <span className="path-count">{path.count} bài</span>
+                    </button>
+                  ) : (
+                    <Link key={path.title} href={path.href as Route} className="path-card">
+                      <span className="path-icon">{path.icon}</span>
+                      <span className="path-body"><strong>{path.title}</strong><small>{path.desc}</small></span>
+                      <span className="path-count">{path.count} mục</span>
+                    </Link>
+                  ),
+                )}
+              </section>
+
               <div className="breadcrumb"><span>Kho bài đọc</span><span className="breadcrumb-slash">/</span><span>{article.category}</span><span className="breadcrumb-slash">/</span><strong>{article.level}</strong></div>
 
               <article className="article-card">

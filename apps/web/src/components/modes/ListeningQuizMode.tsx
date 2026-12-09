@@ -25,13 +25,6 @@ export function ListeningQuizMode({
 
   const current = items[currentIndex];
 
-  useEffect(() => {
-    setSelectedOptionId(null);
-    if (current) {
-      playAudio();
-    }
-  }, [currentIndex, current]);
-
   const playAudio = () => {
     if (!current) return;
     setIsPlayingAudio(true);
@@ -39,6 +32,11 @@ export function ListeningQuizMode({
       setIsPlayingAudio(false);
     });
   };
+
+  useEffect(() => {
+    if (!current) return;
+    playJapaneseSpeech(current.audioPrompt, audioRate);
+  }, [currentIndex, current, audioRate]);
 
   if (!current) {
     return (
@@ -60,12 +58,12 @@ export function ListeningQuizMode({
   };
 
   const handleNext = () => {
+    setSelectedOptionId(null);
     if (currentIndex < items.length - 1) {
       setCurrentIndex((prev) => prev + 1);
     } else {
       // Quiz finished or loop
       setCurrentIndex(0);
-      setSelectedOptionId(null);
     }
   };
 

@@ -18,12 +18,14 @@ export function FlashcardMode({ items, showFurigana, audioRate, onAwardXp }: Fla
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [autoPlayAudio, setAutoPlayAudio] = useState(true);
+  const [prevItems, setPrevItems] = useState(items);
 
-  useEffect(() => {
+  if (items !== prevItems) {
+    setPrevItems(items);
     setDeck(items);
     setCurrentIndex(0);
     setIsFlipped(false);
-  }, [items]);
+  }
 
   const current = deck[currentIndex];
 

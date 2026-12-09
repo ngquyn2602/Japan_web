@@ -35,6 +35,7 @@ test-results/
 !.env.example
 
 # Local data volumes and heavy assets (never in git)
+apps/web/.data/
 /local-data/
 /docker-data/
 /pgdata/

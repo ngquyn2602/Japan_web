@@ -39,7 +39,7 @@ cp .env.example .env
 node scripts/preflight.mjs
 ```
 
-### 2. Chạy Frontend (`http://localhost:3000`)
+### 2. Chạy Frontend (`http://localhost:3001`)
 ```bash
 cd apps/web
 npm install

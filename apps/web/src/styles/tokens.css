@@ -24,15 +24,13 @@
   --text-2xl: 1.75rem;
   --text-3xl: 2.25rem;
 
-  /* Japanese-first font stack. The Latin fallbacks matter: Vietnamese diacritics
-     must render in the same line as kana without a font swap mid-sentence. */
-  --font-sans: var(--jp-font-latin), "Hiragino Kaku Gothic ProN", "Yu Gothic UI",
-    "Meiryo", "MS PGothic", "Noto Sans JP", system-ui, sans-serif;
-  --font-ja: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", "Noto Sans JP",
-    "MS PGothic", var(--jp-font-latin), system-ui, sans-serif;
+  /* Japanese-first and Vietnamese-first font stack */
+  --font-sans: "Be Vietnam Pro", var(--jp-font-latin), system-ui, sans-serif;
+  --font-ja: "DotGothic16", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo",
+    "Noto Sans JP", var(--jp-font-latin), system-ui, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, monospace;
 
-  /* Surfaces and text */
+  /* Surfaces and text — sky-blue editorial palette */
   --color-canvas: var(--jp-neutral-0);
   --color-surface: var(--jp-neutral-50);
   --color-surface-raised: var(--jp-neutral-0);
@@ -41,11 +39,15 @@
   --color-ink-muted: var(--jp-neutral-600);
   --color-ink-subtle: var(--jp-neutral-400);
 
-  /* Brand — indigo placeholder, not a design decision */
+  /* Brand — coral #e0475b primary button + sky blue accents */
   --color-brand: var(--jp-brand-600);
   --color-brand-hover: var(--jp-brand-700);
   --color-brand-soft: var(--jp-brand-50);
   --color-on-brand: #ffffff;
+  --color-sky: var(--jp-sky-600);
+  --color-sky-hover: var(--jp-sky-700);
+  --color-sky-soft: var(--jp-sky-50);
+  --color-sky-dark: var(--jp-sky-900);
 
   /* Learning semantics. These are load-bearing: a flashcard answer, a score band
      and a transcript error all read from here, so colour meaning stays stable
@@ -93,37 +95,42 @@
 }
 
 :root {
-  --jp-font-latin: -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+  --jp-font-latin: "Be Vietnam Pro", -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
 
-  --jp-neutral-0: #ffffff;
-  --jp-neutral-50: #f8fafc;
-  --jp-neutral-100: #f1f5f9;
-  --jp-neutral-200: #e2e8f0;
-  --jp-neutral-300: #cbd5e1;
-  --jp-neutral-400: #94a3b8;
-  --jp-neutral-500: #64748b;
-  --jp-neutral-600: #475569;
-  --jp-neutral-700: #334155;
-  --jp-neutral-900: #0f172a;
+  --jp-neutral-0: #f4faff;
+  --jp-neutral-50: #ffffff;
+  --jp-neutral-100: #eaf5ff;
+  --jp-neutral-200: #bae6fd;
+  --jp-neutral-300: #7dd3fc;
+  --jp-neutral-400: #4f6f8f;
+  --jp-neutral-500: #3a5a78;
+  --jp-neutral-600: #2b4865;
+  --jp-neutral-700: #163756;
+  --jp-neutral-900: #0c2744;
 
-  --jp-brand-50: #eef2ff;
-  --jp-brand-400: #818cf8;
-  --jp-brand-600: #4f46e5;
-  --jp-brand-700: #4338ca;
+  --jp-brand-50: #fff1f3;
+  --jp-brand-400: #f06578;
+  --jp-brand-600: #e0475b;
+  --jp-brand-700: #c9374b;
+
+  --jp-sky-50: #e0f2fe;
+  --jp-sky-600: #0284c7;
+  --jp-sky-700: #0369a1;
+  --jp-sky-900: #0c4a6e;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --jp-neutral-0: #0b1120;
-    --jp-neutral-50: #131c2e;
-    --jp-neutral-100: #1c2740;
-    --jp-neutral-200: #2b3a58;
-    --jp-neutral-300: #405274;
-    --jp-neutral-400: #8ea0be;
-    --jp-neutral-500: #a9b8d1;
-    --jp-neutral-600: #c4d0e4;
-    --jp-neutral-700: #dde5f1;
-    --jp-neutral-900: #f5f8fd;
+    --jp-neutral-0: #071329;
+    --jp-neutral-50: #0e1e3a;
+    --jp-neutral-100: #152b4f;
+    --jp-neutral-200: #244572;
+    --jp-neutral-300: #376196;
+    --jp-neutral-400: #93b4d8;
+    --jp-neutral-500: #b2cae6;
+    --jp-neutral-600: #cfe0f4;
+    --jp-neutral-700: #e4eefb;
+    --jp-neutral-900: #f5f9ff;
   }
 }
 

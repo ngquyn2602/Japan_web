@@ -119,7 +119,7 @@ export function Header({
 
           {/* JLPT Level Selector */}
           <div className="flex rounded-control border border-line bg-surface p-0.5">
-            {(["ALL", "N5", "N4", "N3"] as const).map((lvl) => (
+            {(["ALL", "N5", "N4", "N3", "N2", "N1"] as const).map((lvl) => (
               <button
                 key={lvl}
                 onClick={() => onSelectLevel(lvl)}

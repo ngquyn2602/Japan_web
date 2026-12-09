@@ -147,15 +147,45 @@ export interface UserStats {
   studiedDates: string[]; // YYYY-MM-DD
 }
 
+export interface GrammarQuizItem {
+  id: string;
+  level: JlptLevel;
+  prompt: string;
+  furiganaHtml: string;
+  translationVi: string;
+  options: string[];
+  correctAnswer: string;
+  explanation: string;
+}
+
+export interface DictationItem {
+  id: string;
+  level: JlptLevel;
+  audioText: string;
+  expectedJa: string;
+  expectedHiragana: string;
+  furiganaHtml: string;
+  translationVi: string;
+  hint: string;
+}
+
 export type LearningMode =
-  | "flashcard"
+  | "vocab-flashcard"
+  | "vocab-meaning"
+  | "kanji-recognition"
+  | "kanji-reading"
+  | "grammar-quiz"
+  | "grammar-cloze"
+  | "sentence-builder"
+  | "timed-reading"
   | "listening-quiz"
+  | "dictation"
+  | "shadowing"
+  | "flashcard"
   | "grammar"
   | "cloze"
-  | "sentence-builder"
   | "transcript"
   | "read-aloud"
-  | "shadowing"
   | "roleplay"
   | "srs"
   | "dashboard";

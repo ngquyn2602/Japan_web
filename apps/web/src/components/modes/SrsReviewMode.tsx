@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { VocabularyItem, SrsProgress } from "@/types";
 import { SparklesIcon, CheckIcon, RotateCcwIcon, AwardIcon } from "../icons";
 import { loadAllSrsProgress, calculateNextReview, SrsRating } from "@/utils/srs";
@@ -19,17 +19,14 @@ export function SrsReviewMode({
   audioRate,
   onAwardXp,
 }: SrsReviewModeProps) {
-  const [srsMap, setSrsMap] = useState<Record<string, SrsProgress>>({});
+  const [srsMap, setSrsMap] = useState<Record<string, SrsProgress>>(() =>
+    typeof window !== "undefined" ? loadAllSrsProgress() : {},
+  );
   const [isSessionActive, setIsSessionActive] = useState(false);
   const [reviewQueue, setReviewQueue] = useState<VocabularyItem[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [completedCount, setCompletedCount] = useState(0);
-
-  useEffect(() => {
-    const loaded = loadAllSrsProgress();
-    setSrsMap(loaded);
-  }, []);
 
   const totalTracked = Object.keys(srsMap).length;
   const learningCount = Object.values(srsMap).filter((s) => s.state === "learning").length;

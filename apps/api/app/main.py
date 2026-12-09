@@ -97,7 +97,7 @@ app = FastAPI(
     version="1.0.0",
 )
 
-cors_origins_raw = "http://localhost:3000,http://127.0.0.1:3000"
+cors_origins_raw = "http://localhost:3001,http://127.0.0.1:3001"
 cors_origins = [origin.strip() for origin in cors_origins_raw.split(",") if origin.strip()]
 app.add_middleware(
     CORSMiddleware,

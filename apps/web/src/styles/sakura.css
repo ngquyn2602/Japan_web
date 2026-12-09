@@ -1,0 +1,150 @@
+/*
+ * Sakura (hoa anh đào) theme — scoped to the homepage only.
+ *
+ * The whole UI reads semantic tokens (--color-*) from tokens.css, so the
+ * homepage is re-skinned by overriding those custom properties on a wrapper
+ * class (.sakura-theme) instead of editing component markup. Any page NOT
+ * wrapped in .sakura-theme keeps the default editorial palette untouched.
+ *
+ * Falling petals are drawn by <SakuraPetals />; their keyframes live here.
+ */
+
+/* ---------- Petal drift ---------- */
+
+.sakura-petals {
+  position: fixed;
+  inset: 0;
+  z-index: 40; /* above content, below modal (--z-modal: 50) */
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sakura-petal {
+  position: absolute;
+  top: -4vh;
+  left: var(--petal-x);
+  width: var(--petal-size);
+  height: calc(var(--petal-size) * 0.78);
+  background: var(--petal-color, var(--sakura-petal, #f9a8c9));
+  /* Two asymmetric corner radii make a believable sakura petal silhouette. */
+  border-radius: 100% 0 100% 0;
+  opacity: var(--petal-opacity, 0.7);
+  filter: drop-shadow(0 1px 1px rgb(219 39 119 / 0.12));
+  animation: sakura-fall var(--petal-duration) linear var(--petal-delay) infinite;
+}
+
+@keyframes sakura-fall {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  35% {
+    transform: translate3d(var(--petal-drift), 40vh, 0) rotate(140deg);
+  }
+  70% {
+    transform: translate3d(calc(var(--petal-drift) * -0.6), 75vh, 0) rotate(240deg);
+  }
+  100% {
+    transform: translate3d(var(--petal-drift), 107vh, 0) rotate(360deg);
+  }
+}
+
+/* The global reduced-motion rule already freezes animations; hide the layer
+   entirely so petals do not pile up frozen at the top of the viewport. */
+@media (prefers-reduced-motion: reduce) {
+  .sakura-petals {
+    display: none;
+  }
+}
+
+/* ---------- Homepage palette ---------- */
+
+.sakura-theme {
+  /* The wrapper only injects tokens — it must not affect the flex frame
+     inside NewsReader, so it disappears from layout entirely. */
+  display: contents;
+
+  /*
+   * Brand: sakura pink replaces the indigo placeholder. Everything that
+   * reads --color-brand* (buttons, chips, focus ring, stamps) follows.
+   */
+  --jp-brand-50: #fdeef3;
+  --jp-brand-400: #f472a6;
+  --jp-brand-600: #db2777;
+  --jp-brand-700: #b01e62;
+
+  --color-canvas: #fff7f9;
+  --color-surface: #fdf0f4;
+  --color-surface-raised: #fffafc;
+  --color-line: #f3d9e2;
+
+  /* Rose-tinted neutrals for surfaces inside the homepage. */
+  --jp-neutral-0: #fffafc;
+  --jp-neutral-50: #fdf0f4;
+  --jp-neutral-100: #fbe4ec;
+  --jp-neutral-200: #f3d9e2;
+
+  /* Caption/instructional colors follow the new brand. */
+  --color-caption-active: #b01e62;
+  --color-caption-spoken: #f472a6;
+}
+
+@media (prefers-color-scheme: dark) {
+  .sakura-theme {
+    /* Deep plum — still rose-adjacent, matched to the rest of the app's dark
+       neutrals so text contrast bands stay consistent. */
+    --jp-neutral-0: #1b1016;
+    --jp-neutral-50: #241520;
+    --jp-neutral-100: #2f1e29;
+    --jp-neutral-200: #402a35;
+    --jp-neutral-300: #573447;
+    --jp-neutral-400: #9d7a8e;
+    --jp-neutral-500: #bf9cae;
+    --jp-neutral-600: #d9c2d0;
+    --jp-neutral-700: #ecdce5;
+    --jp-neutral-900: #fbeef3;
+
+    --color-canvas: #1b1016;
+    --color-surface: #241520;
+    --color-surface-raised: #211318;
+    --color-line: #402a35;
+
+    --jp-brand-50: #3a1526;
+    --jp-brand-600: #e8639b; /* lighter pink for contrast on dark surfaces */
+    --jp-brand-700: #f18ab2;
+  }
+}
+
+/* ---------- Sakura accents on existing homepage chrome ---------- */
+
+/* Brand mark becomes sakura pink. */
+.sakura-theme .brand-mark {
+  background: linear-gradient(135deg, #e75480, #db2777);
+}
+
+/* The story banner gets a soft petal wash on top of the token gradient. */
+.sakura-theme .story-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(12px 9px at 12% 78%, rgb(255 183 213 / 0.75), transparent 70%),
+    radial-gradient(9px 7px at 26% 62%, rgb(255 196 222 / 0.6), transparent 70%),
+    radial-gradient(10px 8px at 76% 20%, rgb(255 183 213 / 0.45), transparent 70%),
+    radial-gradient(8px 6px at 64% 82%, rgb(255 214 230 / 0.5), transparent 70%);
+  opacity: 0.9;
+}
+
+/* The rail note gets a sakura glyph as its icon. */
+.sakura-theme .right-rail-note::before {
+  content: "🌸";
+  display: block;
+  font-size: 1.4rem;
+  line-height: 1;
+  margin-bottom: 0.35rem;
+}
+
+.sakura-theme .right-rail-note span {
+  display: none; /* the kana label makes way for the blossom */
+}

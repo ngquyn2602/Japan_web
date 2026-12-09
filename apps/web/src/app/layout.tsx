@@ -2,20 +2,28 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Kotoba News — Đọc tin Nhật, học tiếng Nhật",
+  title: "Kotoba — Nền tảng học tiếng Nhật N5–N1 cho người Việt",
   description:
-    "Luyện đọc tin tiếng Nhật theo cấp độ JLPT, tra từ vựng theo ngữ cảnh và kiểm tra đọc hiểu.",
+    "Học tiếng Nhật có lộ trình từ N5 đến N1, luyện đọc, nghe, nói, Hán tự, Sổ từ SRS và bài mẫu miễn phí cho người Việt.",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#f7f6f2",
+  themeColor: "#f4faff",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="vi">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=DotGothic16&display=swap"
+        />
+      </head>
       <body className="min-h-dvh bg-canvas text-ink antialiased">{children}</body>
     </html>
   );

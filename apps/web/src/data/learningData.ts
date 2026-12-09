@@ -9,7 +9,20 @@ import {
   RoleplayItem,
 } from "@/types";
 
-export const VOCABULARY_LIST: VocabularyItem[] = [
+import {
+  EXTRA_BUILDERS,
+  EXTRA_CLOZE,
+  EXTRA_DIALOGUES,
+  EXTRA_GRAMMAR,
+  EXTRA_LISTENING_QUIZZES,
+  EXTRA_ROLEPLAYS,
+  EXTRA_SHADOWING,
+  EXTRA_VOCABULARY,
+  DICTATION_LIST,
+  GRAMMAR_QUIZ_LIST,
+} from "./curriculum/extraLevelsData";
+
+const BASE_VOCABULARY_LIST: VocabularyItem[] = [
   {
     id: "vocab-1",
     kanji: "日本語",
@@ -164,7 +177,7 @@ export const VOCABULARY_LIST: VocabularyItem[] = [
   },
 ];
 
-export const GRAMMAR_LIST: GrammarItem[] = [
+const BASE_GRAMMAR_LIST: GrammarItem[] = [
   {
     id: "gram-1",
     title: "〜てください (Hãy làm V)",
@@ -248,7 +261,7 @@ export const GRAMMAR_LIST: GrammarItem[] = [
   },
 ];
 
-export const LISTENING_QUIZ_LIST: ListeningQuizItem[] = [
+const BASE_LISTENING_QUIZ_LIST: ListeningQuizItem[] = [
   {
     id: "listen-1",
     level: "N5",
@@ -296,7 +309,7 @@ export const LISTENING_QUIZ_LIST: ListeningQuizItem[] = [
   },
 ];
 
-export const CLOZE_LIST: ClozeItem[] = [
+const BASE_CLOZE_LIST: ClozeItem[] = [
   {
     id: "cloze-1",
     level: "N5",
@@ -335,7 +348,7 @@ export const CLOZE_LIST: ClozeItem[] = [
   },
 ];
 
-export const SENTENCE_BUILDER_LIST: SentenceBuilderItem[] = [
+const BASE_SENTENCE_BUILDER_LIST: SentenceBuilderItem[] = [
   {
     id: "build-1",
     level: "N5",
@@ -362,7 +375,7 @@ export const SENTENCE_BUILDER_LIST: SentenceBuilderItem[] = [
   },
 ];
 
-export const DIALOGUE_LIST: DialogueItem[] = [
+const BASE_DIALOGUE_LIST: DialogueItem[] = [
   {
     id: "dial-1",
     title: "Tại cửa hàng tiện lợi (コンビニ)",
@@ -461,7 +474,7 @@ export const DIALOGUE_LIST: DialogueItem[] = [
   },
 ];
 
-export const SHADOWING_LIST: ShadowingItem[] = [
+const BASE_SHADOWING_LIST: ShadowingItem[] = [
   {
     id: "shad-1",
     title: "Chào hỏi và tự giới thiệu bản thân",
@@ -522,7 +535,7 @@ export const SHADOWING_LIST: ShadowingItem[] = [
   },
 ];
 
-export const ROLEPLAY_LIST: RoleplayItem[] = [
+const BASE_ROLEPLAY_LIST: RoleplayItem[] = [
   {
     id: "role-1",
     title: "Đồng nghiệp mời đi uống bia sau giờ làm",
@@ -562,3 +575,37 @@ export const ROLEPLAY_LIST: RoleplayItem[] = [
     ],
   },
 ];
+
+export const VOCABULARY_LIST: VocabularyItem[] = [
+  ...BASE_VOCABULARY_LIST,
+  ...EXTRA_VOCABULARY,
+];
+export const GRAMMAR_LIST: GrammarItem[] = [
+  ...BASE_GRAMMAR_LIST,
+  ...EXTRA_GRAMMAR,
+];
+export const LISTENING_QUIZ_LIST: ListeningQuizItem[] = [
+  ...BASE_LISTENING_QUIZ_LIST,
+  ...EXTRA_LISTENING_QUIZZES,
+];
+export const CLOZE_LIST: ClozeItem[] = [
+  ...BASE_CLOZE_LIST,
+  ...EXTRA_CLOZE,
+];
+export const SENTENCE_BUILDER_LIST: SentenceBuilderItem[] = [
+  ...BASE_SENTENCE_BUILDER_LIST,
+  ...EXTRA_BUILDERS,
+];
+export const DIALOGUE_LIST: DialogueItem[] = [
+  ...BASE_DIALOGUE_LIST,
+  ...EXTRA_DIALOGUES,
+];
+export const SHADOWING_LIST: ShadowingItem[] = [
+  ...BASE_SHADOWING_LIST,
+  ...EXTRA_SHADOWING,
+];
+export const ROLEPLAY_LIST: RoleplayItem[] = [
+  ...BASE_ROLEPLAY_LIST,
+  ...EXTRA_ROLEPLAYS,
+];
+export { DICTATION_LIST, GRAMMAR_QUIZ_LIST };

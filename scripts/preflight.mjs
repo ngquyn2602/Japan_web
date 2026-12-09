@@ -123,7 +123,7 @@ const SECRET_KEYS = [
 ];
 
 const PORTS = [
-  [3000, "Next.js dev"],
+  [3001, "Next.js dev"],
   [8000, "FastAPI dev"],
   [5432, "PostgreSQL"],
   [6379, "Redis"],

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { ShadowingItem } from "@/types";
 import { PlayIcon, PauseIcon, VolumeIcon, MicIcon, RotateCcwIcon, SparklesIcon } from "../icons";
 import { playJapaneseSpeech, stopSpeech } from "@/utils/speech";
@@ -20,14 +20,16 @@ export function ShadowingMode({ items, showFurigana, onAwardXp }: ShadowingModeP
   const [speed, setSpeed] = useState(1.0);
   const [isRecordingLearner, setIsRecordingLearner] = useState(false);
   const [shadowingScore, setShadowingScore] = useState<number | null>(null);
+  const [prevTopicId, setPrevTopicId] = useState(selectedTopicId);
 
-  const currentLine = currentTopic?.lines[currentLineIndex];
-
-  useEffect(() => {
+  if (selectedTopicId !== prevTopicId) {
+    setPrevTopicId(selectedTopicId);
     setCurrentLineIndex(0);
     setIsPlaying(false);
     setShadowingScore(null);
-  }, [selectedTopicId]);
+  }
+
+  const currentLine = currentTopic?.lines[currentLineIndex];
 
   if (!currentTopic || !currentLine) {
     return (

@@ -1,0 +1,639 @@
+.kotoba-login-v2 {
+  --kl2-coral: #e0475b;
+  --kl2-coral-hover: #c9374b;
+  --kl2-coral-soft: #fff1f3;
+  --kl2-navy-deep: #071329;
+  --kl2-navy-ink: #0c2744;
+  --kl2-navy-muted: #425c7a;
+  --kl2-sky-focus: #38bdf8;
+  --kl2-card-focus: #0284c7;
+
+  position: relative;
+  min-height: 100dvh;
+  font-family: "Be Vietnam Pro", var(--font-sans);
+  color: #ffffff;
+  background-color: var(--kl2-navy-deep);
+  overflow-x: hidden;
+}
+
+.kotoba-login-v2 .kl2-font-vi {
+  font-family: "Be Vietnam Pro", var(--font-sans);
+}
+
+.kotoba-login-v2 .kl2-font-ja {
+  font-family: "DotGothic16", var(--font-ja);
+}
+
+/* Full-screen animated pixel-art GIF backdrop */
+.kotoba-login-v2 .kl2-bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.kotoba-login-v2 .kl2-bg-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 70% 50%;
+  display: block;
+  max-width: none;
+  max-height: none;
+  image-rendering: pixelated;
+  filter: brightness(1.05) saturate(1.06) contrast(1.03);
+}
+
+/* Light left-side gradient scrim */
+.kotoba-login-v2 .kl2-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(8, 22, 56, 0.42) 0%,
+    rgba(8, 22, 56, 0.16) 40%,
+    rgba(8, 22, 56, 0) 64%
+  );
+}
+
+.kotoba-login-v2 .kl2-sakura-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.kotoba-login-v2 .kl2-shell {
+  position: relative;
+  z-index: 3;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.kotoba-login-v2 :focus-visible {
+  outline: 3px solid var(--kl2-sky-focus);
+  outline-offset: 2px;
+}
+
+.kotoba-login-v2 .kl2-glass-card :focus-visible {
+  outline: 3px solid var(--kl2-card-focus);
+  outline-offset: 2px;
+}
+
+/* Header */
+.kotoba-login-v2 .kl2-header {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px clamp(20px, 5vw, 56px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.kotoba-login-v2 .kl2-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+  color: #ffffff;
+}
+
+.kotoba-login-v2 .kl2-brand-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--kl2-coral);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 21px;
+  line-height: 1;
+  box-shadow: 0 4px 14px rgba(224, 71, 91, 0.45);
+}
+
+.kotoba-login-v2 .kl2-brand-name {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  text-shadow:
+    0 2px 10px rgba(8, 22, 56, 0.72),
+    0 1px 3px rgba(8, 22, 56, 0.55);
+}
+
+.kotoba-login-v2 .kl2-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.kotoba-login-v2 .kl2-nav-link {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.96);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  text-shadow:
+    0 2px 10px rgba(8, 22, 56, 0.75),
+    0 1px 3px rgba(8, 22, 56, 0.58);
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.kotoba-login-v2 .kl2-nav-link:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(186, 230, 253, 0.35);
+  color: #ffffff;
+}
+
+/* Vertically centered left column */
+.kotoba-login-v2 .kl2-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 12px clamp(20px, 5vw, 56px) 24px;
+  display: flex;
+  align-items: center;
+}
+
+.kotoba-login-v2 .kl2-left-stack {
+  width: 100%;
+  max-width: 460px;
+}
+
+.kotoba-login-v2 .kl2-slogan {
+  margin: 0 0 10px;
+  font-family: "DotGothic16", var(--font-ja);
+  font-size: clamp(28px, 4vw, 40px);
+  line-height: 1.25;
+  letter-spacing: 0.03em;
+  color: #ffffff;
+  text-shadow:
+    0 3px 14px rgba(8, 22, 56, 0.75),
+    0 1px 3px rgba(8, 22, 56, 0.6);
+}
+
+.kotoba-login-v2 .kl2-subline {
+  margin: 0 0 14px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.55;
+  color: rgba(240, 249, 255, 0.96);
+  text-shadow:
+    0 2px 10px rgba(8, 22, 56, 0.72),
+    0 1px 3px rgba(8, 22, 56, 0.55);
+}
+
+.kotoba-login-v2 .kl2-level-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kotoba-login-v2 .kl2-level-pill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(8, 22, 56, 0.34);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  color: #ffffff;
+  font-family: "DotGothic16", var(--font-ja);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 4px rgba(8, 22, 56, 0.65);
+}
+
+/* Card + Red Panda Mascot stage */
+.kotoba-login-v2 .kl2-card-stage {
+  position: relative;
+  max-width: 420px;
+  width: 100%;
+  margin-top: 42px;
+}
+
+.kotoba-login-v2 .kl2-mascot-wrap {
+  position: absolute;
+  top: -54px;
+  right: 22px;
+  width: 88px;
+  z-index: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 12px rgba(4, 14, 34, 0.35));
+}
+
+.kotoba-login-v2 .kl2-mascot-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.kotoba-login-v2 .kl2-panda-body {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: kl2PandaBob 3.2s ease-in-out infinite;
+}
+
+.kotoba-login-v2 .kl2-panda-svg.is-happy .kl2-panda-body {
+  animation: kl2PandaHappy 0.85s ease-in-out infinite;
+}
+
+.kotoba-login-v2 .kl2-panda-blink {
+  opacity: 0;
+  animation: kl2PandaBlink 3.8s steps(1, end) infinite;
+}
+
+.kotoba-login-v2 .kl2-panda-ear-left {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: kl2PandaEarLeft 4.2s ease-in-out infinite;
+}
+
+.kotoba-login-v2 .kl2-panda-ear-right {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: kl2PandaEarRight 4.2s ease-in-out infinite;
+}
+
+@keyframes kl2PandaBob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-0.55px);
+  }
+}
+
+@keyframes kl2PandaHappy {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-1.25px);
+  }
+}
+
+@keyframes kl2PandaBlink {
+  0%, 91%, 100% {
+    opacity: 0;
+  }
+  92%, 97% {
+    opacity: 1;
+  }
+}
+
+@keyframes kl2PandaEarLeft {
+  0%, 84%, 100% {
+    transform: rotate(0deg);
+  }
+  88% {
+    transform: rotate(-7deg);
+  }
+  93% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes kl2PandaEarRight {
+  0%, 84%, 100% {
+    transform: rotate(0deg);
+  }
+  88% {
+    transform: rotate(7deg);
+  }
+  93% {
+    transform: rotate(-3deg);
+  }
+}
+
+.kotoba-login-v2 .kl2-glass-card {
+  position: relative;
+  z-index: 2;
+  max-width: 420px;
+  width: 100%;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 24px 60px rgba(4, 14, 34, 0.38);
+  padding: 24px;
+  color: var(--kl2-navy-ink);
+}
+
+.kotoba-login-v2 .kl2-step-title {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--kl2-navy-ink);
+}
+
+.kotoba-login-v2 .kl2-step-sub {
+  margin: 0 0 18px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--kl2-navy-muted);
+}
+
+.kotoba-login-v2 .kl2-field-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--kl2-navy-ink);
+  margin-bottom: 7px;
+}
+
+.kotoba-login-v2 .kl2-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1.5px solid #bae6fd;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--kl2-navy-ink);
+  font-size: 15px;
+  font-weight: 500;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.kotoba-login-v2 .kl2-input:hover {
+  border-color: #7dd3fc;
+}
+
+.kotoba-login-v2 .kl2-input[aria-invalid="true"] {
+  border-color: var(--kl2-coral);
+  background: var(--kl2-coral-soft);
+}
+
+.kotoba-login-v2 .kl2-primary-btn {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 14px;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 13px;
+  background: var(--kl2-coral);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(224, 71, 91, 0.34);
+  transition: background-color 140ms ease, transform 120ms ease, opacity 140ms ease;
+}
+
+.kotoba-login-v2 .kl2-primary-btn:hover:not(:disabled) {
+  background: var(--kl2-coral-hover);
+  transform: translateY(-1px);
+}
+
+.kotoba-login-v2 .kl2-primary-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.kotoba-login-v2 .kl2-secondary-btn {
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 11px;
+  border: 1.5px solid #bae6fd;
+  background: rgba(240, 249, 255, 0.9);
+  color: var(--kl2-navy-ink);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 140ms ease, opacity 140ms ease;
+}
+
+.kotoba-login-v2 .kl2-secondary-btn:hover:not(:disabled) {
+  background: #e0f2fe;
+}
+
+.kotoba-login-v2 .kl2-secondary-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.kotoba-login-v2 .kl2-alert-error {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1.5px solid #fda4af;
+  background: var(--kl2-coral-soft);
+  color: #9f1239;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.kotoba-login-v2 .kl2-demo-hint {
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1.5px dashed #7dd3fc;
+  background: rgba(240, 249, 255, 0.92);
+  color: var(--kl2-navy-ink);
+  font-size: 12.5px;
+  line-height: 1.45;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kotoba-login-v2 .kl2-demo-fill-btn {
+  flex-shrink: 0;
+  padding: 5px 10px;
+  border-radius: 9px;
+  border: 1px solid #38bdf8;
+  background: #ffffff;
+  color: #0369a1;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.kotoba-login-v2 .kl2-demo-fill-btn:hover {
+  background: #e0f2fe;
+}
+
+.kotoba-login-v2 .kl2-otp-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.kotoba-login-v2 .kl2-otp-box {
+  width: 100%;
+  height: 52px;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 700;
+  border-radius: 12px;
+  border: 1.5px solid #7dd3fc;
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--kl2-navy-ink);
+  font-family: "DotGothic16", var(--font-mono);
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.kotoba-login-v2 .kl2-otp-box[aria-invalid="true"] {
+  border-color: var(--kl2-coral);
+  background: var(--kl2-coral-soft);
+}
+
+.kotoba-login-v2 .kl2-otp-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.kotoba-login-v2 .kl2-survey-fieldset {
+  border: none;
+  padding: 0;
+  margin: 0 0 14px;
+}
+
+.kotoba-login-v2 .kl2-survey-legend {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--kl2-navy-ink);
+  margin-bottom: 8px;
+}
+
+.kotoba-login-v2 .kl2-chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.kotoba-login-v2 .kl2-choice-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 11px;
+  border: 1.5px solid #bae6fd;
+  background: rgba(248, 252, 255, 0.92);
+  color: var(--kl2-navy-ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 130ms ease, background-color 130ms ease;
+}
+
+.kotoba-login-v2 .kl2-choice-pill:hover {
+  border-color: #7dd3fc;
+}
+
+.kotoba-login-v2 .kl2-choice-pill.is-selected {
+  border-color: var(--kl2-coral);
+  background: var(--kl2-coral-soft);
+  color: #9f1239;
+}
+
+.kotoba-login-v2 .kl2-choice-input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.kotoba-login-v2 .kl2-choice-pill:has(.kl2-choice-input:focus-visible) {
+  outline: 3px solid var(--kl2-card-focus);
+  outline-offset: 2px;
+}
+
+.kotoba-login-v2 .kl2-contact-popover {
+  margin-top: 14px;
+  max-width: 420px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: rgba(7, 19, 41, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(186, 230, 253, 0.32);
+  font-size: 13px;
+  color: #e0f2fe;
+  line-height: 1.5;
+}
+
+/* Footer */
+.kotoba-login-v2 .kl2-footer {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 14px clamp(20px, 5vw, 56px) 22px;
+  font-family: "DotGothic16", var(--font-ja);
+  font-size: 14px;
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow:
+    0 2px 10px rgba(8, 22, 56, 0.78),
+    0 1px 3px rgba(8, 22, 56, 0.6);
+}
+
+/* Responsive: < 760px hides header menu, uses vertical scrim and smaller mascot */
+@media (max-width: 760px) {
+  .kotoba-login-v2 .kl2-nav {
+    display: none;
+  }
+
+  .kotoba-login-v2 .kl2-scrim {
+    background: linear-gradient(
+      180deg,
+      rgba(8, 22, 56, 0.4) 0%,
+      rgba(8, 22, 56, 0.05) 50%,
+      rgba(8, 22, 56, 0.45) 100%
+    );
+  }
+
+  .kotoba-login-v2 .kl2-card-stage {
+    margin-top: 34px;
+  }
+
+  .kotoba-login-v2 .kl2-mascot-wrap {
+    width: 66px;
+    top: -42px;
+    right: 16px;
+  }
+
+  .kotoba-login-v2 .kl2-glass-card {
+    padding: 20px 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kotoba-login-v2 *,
+  .kotoba-login-v2 *::before,
+  .kotoba-login-v2 *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transform: none !important;
+  }
+}
