@@ -10,6 +10,8 @@ from typing import Any
 from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
 
+import app.db.learning_models
+import app.db.models  # noqa: F401
 from app.core.config import Settings, get_settings
 
 

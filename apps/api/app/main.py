@@ -9,7 +9,18 @@ from app.core.config import Settings, get_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
 from app.middleware.request_id import RequestIdMiddleware
-from app.routes import auth, health, news
+from app.routes import (
+    ai,
+    auth,
+    health,
+    lessons,
+    news,
+    notebook,
+    profile,
+    progress,
+    reports,
+    srs,
+)
 
 
 def create_app(settings_override: Settings | None = None) -> FastAPI:
@@ -40,6 +51,13 @@ def create_app(settings_override: Settings | None = None) -> FastAPI:
     application.include_router(health.router)
     application.include_router(auth.router)
     application.include_router(news.router)
+    application.include_router(profile.router)
+    application.include_router(progress.router)
+    application.include_router(srs.router)
+    application.include_router(notebook.router)
+    application.include_router(reports.router)
+    application.include_router(ai.router)
+    application.include_router(lessons.router)
 
     return application
 
