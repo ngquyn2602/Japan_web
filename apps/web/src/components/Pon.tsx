@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 export type PonState =
   | "sit"
@@ -113,6 +120,29 @@ interface PonProps {
   onWordSpeak?: (word: PonWordOfDay) => void;
 }
 
+function subscribeReducedMotion(cb: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+}
+
+function getReducedMotionSnapshot(): boolean {
+  if (typeof window === "undefined") return false;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function subscribeVisibility(cb: () => void): () => void {
+  if (typeof document === "undefined") return () => {};
+  document.addEventListener("visibilitychange", cb);
+  return () => document.removeEventListener("visibilitychange", cb);
+}
+
+function getVisibilitySnapshot(): boolean {
+  if (typeof document === "undefined") return false;
+  return document.hidden;
+}
+
 export function Pon({
   state,
   streakDays,
@@ -126,29 +156,20 @@ export function Pon({
   const [sleeping, setSleeping] = useState(false);
   const [clickedHappy, setClickedHappy] = useState(false);
   const [fetchedStreak, setFetchedStreak] = useState<number>(0);
-  const [tabHidden, setTabHidden] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const tabHidden = useSyncExternalStore(
+    subscribeVisibility,
+    getVisibilitySnapshot,
+    () => false,
+  );
+  const reducedMotion = useSyncExternalStore(
+    subscribeReducedMotion,
+    getReducedMotionSnapshot,
+    () => false,
+  );
   const [tilt, setTilt] = useState<{ rx: number; ry: number }>({ rx: 0, ry: 0 });
   const [wordIndex, setWordIndex] = useState<number>(() => new Date().getDate());
   const [announcedWord, setAnnouncedWord] = useState<PonWordOfDay | null>(null);
   const clickTimerRef = useRef<number | null>(null);
-
-  // Respect prefers-reduced-motion & pause animations when browser tab is hidden
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReducedMotion(mq.matches);
-    const onMqChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    mq.addEventListener("change", onMqChange);
-
-    const onVisibility = () => setTabHidden(document.hidden);
-    document.addEventListener("visibilitychange", onVisibility);
-
-    return () => {
-      mq.removeEventListener("change", onMqChange);
-      document.removeEventListener("visibilitychange", onVisibility);
-    };
-  }, []);
 
   // Optional API hook for streak accessories when streakDays prop is omitted
   useEffect(() => {
@@ -170,11 +191,10 @@ export function Pon({
     };
   }, [streakDays]);
 
-  // Auto-transition to "sleep" after 30s inactivity when state is not locked to celebration/feedback
+  // Auto-transition to "sleep" after 30s inactivity when state is idle ("sit" or undefined)
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (state && state !== "sit") {
-      setSleeping(false);
       return;
     }
     let timer = window.setTimeout(() => setSleeping(true), 30_000);
