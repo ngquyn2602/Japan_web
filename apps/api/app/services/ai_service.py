@@ -51,11 +51,12 @@ class HttpAiProvider:
             model = self.settings.ai_model.strip() or "gemini-2.0-flash"
             url = (
                 f"https://generativelanguage.googleapis.com/v1beta/models/{model}"
-                f":generateContent?key={self.settings.gemini_api_key.strip()}"
+                ":generateContent"
             )
             with httpx.Client(timeout=20.0) as client:
                 resp = client.post(
                     url,
+                    headers={"x-goog-api-key": self.settings.gemini_api_key.strip()},
                     json={
                         "systemInstruction": {"parts": [{"text": system_prompt}]},
                         "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],

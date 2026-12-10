@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PRACTICE_MODES_11 } from "../components/practice/modes-config";
 import { STATIC_READING_ARTICLES } from "../data/articles";
 import { KANJI_LIST } from "../data/curriculum/kanjiData";
@@ -167,6 +167,37 @@ describe("Kotoba platform curriculum, reading, practice, AI, YouTube, and admin"
         messages: [{ role: "user", content: "こんにちは" }],
       }),
     ).rejects.toBeInstanceOf(AiNotConfiguredError);
+  });
+
+  it("sends Gemini API key in x-goog-api-key header instead of URL query string", async () => {
+    vi.stubEnv("AI_PROVIDER", "gemini");
+    vi.stubEnv("GEMINI_API_KEY", "test_gemini_header_key_only");
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          candidates: [{ content: { parts: [{ text: "こんにちは！" }] } }],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      ),
+    );
+    const prevFetch = globalThis.fetch;
+    globalThis.fetch = fetchMock;
+    try {
+      const result = await generateAiText({
+        systemPrompt: "sys",
+        messages: [{ role: "user", content: "hi" }],
+      });
+      expect(result.text).toBe("こんにちは！");
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      const [calledUrl, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+      expect(calledUrl).not.toContain("?key=");
+      expect((init.headers as Record<string, string>)["x-goog-api-key"]).toBe(
+        "test_gemini_header_key_only",
+      );
+    } finally {
+      globalThis.fetch = prevFetch;
+      vi.unstubAllEnvs();
+    }
   });
 
   it("parses valid YouTube URLs to official embed URLs and rejects invalid ones", () => {

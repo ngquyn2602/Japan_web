@@ -290,3 +290,47 @@ def test_reports_ai_cache_rate_limit_and_lesson_tiering(
     assert ai_2.status_code == 200
     assert ai_2.json()["data"]["cached"] is True
     assert fake_ai.calls == 1
+
+
+def test_gemini_http_provider_uses_header_not_query_param(test_settings: Settings) -> None:
+    from app.services.ai_service import HttpAiProvider
+
+    cfg = Settings(
+        APP_ENV="test",
+        AI_PROVIDER="gemini",
+        GEMINI_API_KEY="fake_gemini_test_key_for_unit_test_only",
+    )
+    provider = HttpAiProvider(cfg)
+
+    captured: dict[str, Any] = {}
+
+    class _MockResponse:
+        status_code = 200
+
+        def json(self) -> dict[str, Any]:
+            return {
+                "candidates": [{"content": {"parts": [{"text": "{\"ok\": true}"}]}}]
+            }
+
+    class _MockClient:
+        def __init__(self, timeout: float = 20.0) -> None:
+            self.timeout = timeout
+
+        def __enter__(self) -> _MockClient:
+            return self
+
+        def __exit__(self, *_args: object) -> None:
+            return None
+
+        def post(self, url: str, headers: dict[str, str] | None = None, json: Any = None) -> _MockResponse:
+            captured["url"] = url
+            captured["headers"] = headers or {}
+            captured["json"] = json
+            return _MockResponse()
+
+    with patch("app.services.ai_service.httpx.Client", new=_MockClient):
+        result = provider.complete_json(system_prompt="sys", user_prompt="usr")
+
+    assert result == {"ok": True}
+    assert "?key=" not in captured["url"]
+    assert captured["headers"].get("x-goog-api-key") == "fake_gemini_test_key_for_unit_test_only"
