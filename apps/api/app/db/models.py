@@ -75,3 +75,19 @@ class UserSession(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now)
 
     user: Mapped[User] = relationship(back_populates="sessions")
+
+
+class RateLimitEvent(Base):
+    """Persistent sliding-window rate limit events (default PostgreSQL/SQLite backend)."""
+
+    __tablename__ = "rate_limit_events"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    bucket_key: Mapped[str] = mapped_column(String(255), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utc_now
+    )
+
+    __table_args__ = (
+        Index("ix_rate_limit_events_bucket_created", "bucket_key", "created_at"),
+    )
