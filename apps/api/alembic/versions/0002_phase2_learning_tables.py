@@ -7,8 +7,8 @@ Create Date: 2026-12-09 09:20:00
 
 from __future__ import annotations
 
-from alembic import op
 import sqlalchemy as sa
+from alembic import op
 
 revision = "0002_phase2_learning_tables"
 down_revision = "0001_initial_core_schema"
