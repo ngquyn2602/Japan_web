@@ -1,39 +1,215 @@
 import createClient from "openapi-fetch";
+import type { components, paths } from "../generated/schema";
 
-/**
- * Placeholder schema. M1 commits generated/schema.ts from the FastAPI OpenAPI
- * document and replaces this; until then the client is deliberately untyped
- * rather than hand-typed, because a hand-written copy of the contract is the
- * thing codegen exists to prevent.
- */
-interface PendingSchema {
-  paths: Record<string, never>;
+export type { components, paths };
+export type UserPublicDto = components["schemas"]["UserPublic"];
+export type AuthSessionDto = components["schemas"]["AuthSessionPayload"];
+
+export interface MappedUserPublic extends Omit<UserPublicDto, "createdAt" | "updatedAt"> {
+  createdAt: Date | null;
+  updatedAt: Date | null;
+  createdAtMs: number | null;
+  updatedAtMs: number | null;
+}
+
+export function parseIsoDate(iso: string | Date | null | undefined): Date | null {
+  if (!iso) return null;
+  if (iso instanceof Date) {
+    return Number.isNaN(iso.getTime()) ? null : iso;
+  }
+  const parsed = new Date(iso);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+export function parseIsoTimestampMs(iso: string | Date | null | undefined): number | null {
+  const dt = parseIsoDate(iso);
+  return dt ? dt.getTime() : null;
+}
+
+export function mapUserPublicTimestamps(user: UserPublicDto): MappedUserPublic {
+  const createdAt = parseIsoDate(user.createdAt);
+  const updatedAt = parseIsoDate(user.updatedAt);
+  return {
+    ...user,
+    createdAt,
+    updatedAt,
+    createdAtMs: createdAt ? createdAt.getTime() : null,
+    updatedAtMs: updatedAt ? updatedAt.getTime() : null,
+  };
+}
+
+export function extractApiErrorMessage(
+  error: unknown,
+  fallback = "Có lỗi xảy ra khi kết nối máy chủ. Vui lòng thử lại.",
+): string {
+  if (!error || typeof error !== "object") return fallback;
+  const obj = error as Record<string, unknown>;
+  if (obj.error && typeof obj.error === "object") {
+    const msg = (obj.error as Record<string, unknown>).message;
+    if (typeof msg === "string" && msg.trim()) return msg;
+  }
+  if (typeof obj.message === "string" && obj.message.trim()) {
+    return obj.message;
+  }
+  if (Array.isArray(obj.detail) && obj.detail.length > 0) {
+    const first = obj.detail[0] as Record<string, unknown> | undefined;
+    if (first && typeof first.msg === "string" && first.msg.trim()) {
+      return first.msg.replace(/^Value error,\s*/i, "");
+    }
+  }
+  if (typeof obj.detail === "string" && obj.detail.trim()) {
+    return obj.detail;
+  }
+  return fallback;
 }
 
 export interface ApiClientOptions {
   baseUrl: string;
-  /** Returns a live access token, or null for anonymous calls. */
+  clientHeader?: "web" | "web-ssr";
+  cookieHeader?: string;
+  forwardedFor?: string;
   getAccessToken?: () => string | null | Promise<string | null>;
   fetchImpl?: typeof fetch;
 }
 
-export function createApiClient({ baseUrl, getAccessToken, fetchImpl }: ApiClientOptions) {
-  const client = createClient<PendingSchema>({
+export function createApiClient({
+  baseUrl,
+  clientHeader = "web",
+  cookieHeader,
+  forwardedFor,
+  getAccessToken,
+  fetchImpl,
+}: ApiClientOptions) {
+  const client = createClient<paths>({
     baseUrl,
     ...(fetchImpl ? { fetch: fetchImpl } : {}),
   });
 
-  if (getAccessToken) {
-    client.use({
-      async onRequest({ request }) {
+  client.use({
+    async onRequest({ request }) {
+      request.headers.set("X-Kotoba-Client", clientHeader);
+      if (cookieHeader) {
+        request.headers.set("Cookie", cookieHeader);
+      }
+      if (forwardedFor) {
+        request.headers.set("X-Forwarded-For", forwardedFor);
+      }
+      if (getAccessToken) {
         const token = await getAccessToken();
         if (token) request.headers.set("Authorization", `Bearer ${token}`);
-        return request;
-      },
-    });
-  }
+      }
+      return request;
+    },
+  });
 
   return client;
+}
+
+const SKIP_AUTO_REFRESH_PATHS = [
+  "/backend-api/auth/refresh",
+  "/backend-api/auth/send-otp",
+  "/backend-api/auth/verify-otp",
+  "/backend-api/auth/logout",
+];
+
+export interface BrowserApiClientOptions {
+  baseUrl?: string;
+  fetchImpl?: typeof fetch;
+  onUnauthorized?: () => void;
+}
+
+/**
+ * Browser-side typed client talking to same-origin Next rewrite `/backend-api/*`
+ * (keeping httpOnly SameSite=Lax cookies strictly first-party and auto-refreshing on 401).
+ */
+export function createBrowserApiClient(options: BrowserApiClientOptions = {}) {
+  const baseFetch = options.fetchImpl ?? globalThis.fetch.bind(globalThis);
+  const origin =
+    options.baseUrl ??
+    (typeof window !== "undefined" ? window.location.origin : "http://localhost:3001");
+
+  const wrappedFetch: typeof fetch = async (input, init) => {
+    const req = input instanceof Request ? input : new Request(input, init);
+    const url = new URL(req.url);
+    if (url.pathname.startsWith("/api/v1/")) {
+      url.pathname = `/backend-api/${url.pathname.slice("/api/v1/".length)}`;
+    }
+    const headers = new Headers(req.headers);
+    if (!headers.has("X-Kotoba-Client")) {
+      headers.set("X-Kotoba-Client", "web");
+    }
+
+    const requestCloneForRetry = req.method === "GET" || req.method === "HEAD" ? null : req.clone();
+    const proxiedReq = new Request(url.toString(), {
+      method: req.method,
+      headers,
+      body: req.method === "GET" || req.method === "HEAD" ? undefined : req.body,
+      credentials: "include",
+    });
+
+    const res = await baseFetch(proxiedReq);
+    if (
+      res.status === 401 &&
+      !SKIP_AUTO_REFRESH_PATHS.some((p) => url.pathname.startsWith(p))
+    ) {
+      const refreshUrl = new URL("/backend-api/auth/refresh", origin).toString();
+      const refreshRes = await baseFetch(refreshUrl, {
+        method: "POST",
+        headers: { "X-Kotoba-Client": "web" },
+        credentials: "include",
+      });
+      if (refreshRes.ok) {
+        const retrySource = requestCloneForRetry ?? req;
+        const retryReq = new Request(url.toString(), {
+          method: retrySource.method,
+          headers,
+          body:
+            retrySource.method === "GET" || retrySource.method === "HEAD"
+              ? undefined
+              : retrySource.body,
+          credentials: "include",
+        });
+        return baseFetch(retryReq);
+      }
+      options.onUnauthorized?.();
+    }
+
+    return res;
+  };
+
+  return createApiClient({
+    baseUrl: origin,
+    clientHeader: "web",
+    fetchImpl: wrappedFetch,
+  });
+}
+
+export interface ServerApiClientOptions {
+  baseUrl?: string;
+  cookieHeader?: string;
+  forwardedFor?: string;
+  fetchImpl?: typeof fetch;
+}
+
+/**
+ * Server Component / Proxy typed client calling FastAPI directly via API_INTERNAL_URL
+ * with X-Kotoba-Client: web-ssr and forwarded cookies.
+ */
+export function createServerApiClient(options: ServerApiClientOptions = {}) {
+  const internalUrl = (
+    options.baseUrl ||
+    process.env.API_INTERNAL_URL?.trim() ||
+    process.env.API_URL?.trim() ||
+    "http://127.0.0.1:8000"
+  ).replace(/\/$/, "");
+
+  return createApiClient({
+    baseUrl: internalUrl,
+    clientHeader: "web-ssr",
+    cookieHeader: options.cookieHeader,
+    forwardedFor: options.forwardedFor,
+    fetchImpl: options.fetchImpl,
+  });
 }
 
 export type ApiClient = ReturnType<typeof createApiClient>;
