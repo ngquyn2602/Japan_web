@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { RoleplayItem } from "@/types";
-import { VolumeIcon, CheckIcon, XIcon, RotateCcwIcon } from "../icons";
+import { VolumeIcon, CheckIcon, XIcon } from "../icons";
 import { playJapaneseSpeech } from "@/utils/speech";
 
 interface RoleplayModeProps {
@@ -13,7 +13,7 @@ interface RoleplayModeProps {
 }
 
 export function RoleplayMode({ items, showFurigana, audioRate, onAwardXp }: RoleplayModeProps) {
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [currentIndex] = useState(0);
   const current = items[currentIndex];
 
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);

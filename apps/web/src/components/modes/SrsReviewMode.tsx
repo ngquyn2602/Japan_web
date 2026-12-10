@@ -2,9 +2,8 @@
 
 import React, { useState } from "react";
 import { VocabularyItem, SrsProgress } from "@/types";
-import { SparklesIcon, CheckIcon, RotateCcwIcon, AwardIcon } from "../icons";
+import { SparklesIcon, CheckIcon, RotateCcwIcon } from "../icons";
 import { loadAllSrsProgress, calculateNextReview, SrsRating } from "@/utils/srs";
-import { playJapaneseSpeech } from "@/utils/speech";
 
 interface SrsReviewModeProps {
   vocabList: VocabularyItem[];
@@ -16,7 +15,6 @@ interface SrsReviewModeProps {
 export function SrsReviewMode({
   vocabList,
   showFurigana,
-  audioRate,
   onAwardXp,
 }: SrsReviewModeProps) {
   const [srsMap, setSrsMap] = useState<Record<string, SrsProgress>>(() =>
@@ -63,10 +61,6 @@ export function SrsReviewMode({
       // Completed session
       setIsSessionActive(false);
     }
-  };
-
-  const handlePlayAudio = () => {
-    if (currentItem) playJapaneseSpeech(currentItem.audioText, audioRate);
   };
 
   return (

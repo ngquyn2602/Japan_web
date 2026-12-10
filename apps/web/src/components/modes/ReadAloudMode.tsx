@@ -2,7 +2,7 @@
 
 import React, { useState, useRef } from "react";
 import { VocabularyItem } from "@/types";
-import { MicIcon, VolumeIcon, SparklesIcon, RotateCcwIcon, ChevronRightIcon, AwardIcon } from "../icons";
+import { MicIcon, VolumeIcon, RotateCcwIcon, ChevronRightIcon, AwardIcon } from "../icons";
 import { playJapaneseSpeech, calculatePronunciationScore, PronunciationScoreResult } from "@/utils/speech";
 
 interface ReadAloudModeProps {

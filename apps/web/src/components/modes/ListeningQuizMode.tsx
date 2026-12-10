@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { ListeningQuizItem } from "@/types";
-import { VolumeIcon, CheckIcon, XIcon, ChevronRightIcon, RotateCcwIcon } from "../icons";
+import { VolumeIcon, CheckIcon, XIcon, ChevronRightIcon } from "../icons";
 import { playJapaneseSpeech } from "@/utils/speech";
 
 interface ListeningQuizModeProps {

@@ -12,7 +12,7 @@ interface ClozeModeProps {
   onAwardXp: (amount: number) => void;
 }
 
-export function ClozeMode({ items, showFurigana, audioRate, onAwardXp }: ClozeModeProps) {
+export function ClozeMode({ items, audioRate, onAwardXp }: ClozeModeProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
 

@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { GrammarItem } from "@/types";
-import { VolumeIcon, BookOpenIcon } from "../icons";
+import { VolumeIcon } from "../icons";
 import { playJapaneseSpeech } from "@/utils/speech";
 
 interface GrammarModeProps {

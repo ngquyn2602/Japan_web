@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { ShadowingItem } from "@/types";
-import { PlayIcon, PauseIcon, VolumeIcon, MicIcon, RotateCcwIcon, SparklesIcon } from "../icons";
+import { PlayIcon, PauseIcon, MicIcon, SparklesIcon } from "../icons";
 import { playJapaneseSpeech, stopSpeech } from "@/utils/speech";
 
 interface ShadowingModeProps {
@@ -12,7 +12,7 @@ interface ShadowingModeProps {
 }
 
 export function ShadowingMode({ items, showFurigana, onAwardXp }: ShadowingModeProps) {
-  const [selectedTopicId, setSelectedTopicId] = useState(items[0]?.id || "");
+  const [selectedTopicId] = useState(items[0]?.id || "");
   const currentTopic = items.find((t) => t.id === selectedTopicId) || items[0];
 
   const [currentLineIndex, setCurrentLineIndex] = useState(0);
