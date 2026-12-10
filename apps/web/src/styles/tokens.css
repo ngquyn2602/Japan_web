@@ -30,24 +30,41 @@
     "Noto Sans JP", var(--jp-font-latin), system-ui, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, monospace;
 
-  /* Surfaces and text — sky-blue editorial palette */
+  /* Playful Kotoba design tokens (Navy + Sky + Cream + Sakura + Peach + Sun + Mint) */
+  --color-navy: #16233B;
+  --color-sky-surface: #DDF1FF;
+  --color-cream: #FFF6E9;
+  --color-sakura: #FF8FA3;
+  --color-peach: #FF6B81;
+  --color-peach-hover: #FF506B;
+  --color-sun: #FFC83D;
+  --color-mint: #5ED4A5;
+
+  /* Consistent JLPT per-level palette (accessible contrast paired with navy #16233B) */
+  --level-n5: #5ED4A5;
+  --level-n4: #4DA8FF;
+  --level-n3: #FFC83D;
+  --level-n2: #FF9A3C;
+  --level-n1: #FF6B81;
+
+  /* Surfaces and text — sky & cream playful editorial palette */
   --color-canvas: var(--jp-neutral-0);
   --color-surface: var(--jp-neutral-50);
   --color-surface-raised: var(--jp-neutral-0);
   --color-line: var(--jp-neutral-200);
-  --color-ink: var(--jp-neutral-900);
-  --color-ink-muted: var(--jp-neutral-600);
+  --color-ink: #16233B;
+  --color-ink-muted: #2B4162;
   --color-ink-subtle: var(--jp-neutral-400);
 
-  /* Brand — coral #e0475b primary button + sky blue accents */
+  /* Brand — accessible coral for white-text legacy buttons + peach/navy primary CTA */
   --color-brand: var(--jp-brand-600);
   --color-brand-hover: var(--jp-brand-700);
   --color-brand-soft: var(--jp-brand-50);
   --color-on-brand: #ffffff;
   --color-sky: var(--jp-sky-600);
   --color-sky-hover: var(--jp-sky-700);
-  --color-sky-soft: var(--jp-sky-50);
-  --color-sky-dark: var(--jp-sky-900);
+  --color-sky-soft: #DDF1FF;
+  --color-sky-dark: #16233B;
 
   /* Learning semantics. These are load-bearing: a flashcard answer, a score band
      and a transcript error all read from here, so colour meaning stays stable
@@ -113,10 +130,21 @@
   --jp-brand-600: #e0475b;
   --jp-brand-700: #c9374b;
 
-  --jp-sky-50: #e0f2fe;
+  --jp-sky-50: #DDF1FF;
   --jp-sky-600: #0284c7;
   --jp-sky-700: #0369a1;
-  --jp-sky-900: #0c4a6e;
+  --jp-sky-900: #16233B;
+
+  --kotoba-navy: #16233B;
+  --kotoba-sky: #DDF1FF;
+  --kotoba-cream: #FFF6E9;
+  --kotoba-sakura: #FF8FA3;
+  --kotoba-peach: #FF6B81;
+  --kotoba-sun: #FFC83D;
+  --kotoba-mint: #5ED4A5;
+
+  --kotoba-shadow-card: 0 12px 28px -12px rgba(22, 35, 59, 0.22), 0 4px 0 rgba(22, 35, 59, 0.08);
+  --kotoba-shadow-tactile: 0 4px 0 #16233B;
 }
 
 @media (prefers-color-scheme: dark) {

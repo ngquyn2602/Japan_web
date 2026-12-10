@@ -9,7 +9,8 @@ import {
 } from "@/data/curriculum/overview";
 import type { SurveyGoal, SurveyLevel } from "@/lib/auth/types";
 import type { ProgressSummary } from "@/lib/data/app-store";
-import { RedPandaMascot } from "./login/RedPandaMascot";
+import { Pon } from "./Pon";
+import { LevelChip } from "./ui/LevelChip";
 
 interface HomeDashboardProps {
   user: {
@@ -107,8 +108,9 @@ export function HomeDashboard({
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-7">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-[var(--color-sky-soft)] px-3 py-1 text-xs font-extrabold text-[var(--color-sky-dark)]">
-                Trình độ: {user.level ?? "Mới bắt đầu"}
+              <LevelChip level={targetLevel} size="sm" />
+              <span className="rounded-full bg-[var(--kotoba-sky)] px-3 py-1 text-xs font-extrabold text-[var(--kotoba-navy)]">
+                Mục tiêu: {user.level ?? "Mới bắt đầu"}
               </span>
               {user.goals.map((goal) => (
                 <span
@@ -130,13 +132,13 @@ export function HomeDashboard({
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <Link
                 href={`/lessons/${nextLesson.id}` as Route}
-                className="inline-flex min-h-[48px] items-center justify-center rounded-xl bg-[var(--color-brand)] px-6 py-3 text-sm sm:text-base font-bold text-white shadow-sm transition-colors hover:bg-[var(--color-brand-hover)]"
+                className="kotoba-btn-primary inline-flex min-h-[48px] items-center justify-center rounded-2xl px-6 py-3 text-sm sm:text-base"
               >
                 Tiếp tục giáo trình
               </Link>
               <Link
                 href={`/levels/${targetLevel}` as Route}
-                className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-[var(--color-line)] bg-[var(--color-canvas)] px-5 py-3 text-sm font-bold text-[var(--color-sky-dark)] hover:bg-[var(--color-sky-soft)]"
+                className="kotoba-btn-secondary inline-flex min-h-[48px] items-center justify-center rounded-2xl px-5 py-3 text-sm"
               >
                 Xem toàn bộ lộ trình {targetLevel}
               </Link>
@@ -147,19 +149,21 @@ export function HomeDashboard({
             </p>
           </div>
 
-          <div className="lg:col-span-5 relative overflow-visible mt-8 lg:mt-0 rounded-2xl border border-[var(--color-line)] bg-[var(--color-canvas)] p-5">
-            <div className="flex items-center gap-3">
-              <div className="shrink-0 -mt-12 -ml-2">
-                <RedPandaMascot
-                  className="w-24 sm:w-28"
-                  mood={summary.mascotMessage.mood}
+          <div className="lg:col-span-5 relative overflow-visible mt-8 lg:mt-0 rounded-2xl border-2 border-[#16233B]/15 bg-[var(--kotoba-cream)] p-5">
+            <div className="flex flex-col sm:flex-row items-center gap-3">
+              <div className="shrink-0 sm:-mt-12 sm:-ml-2">
+                <Pon
+                  state={summary.mascotMessage.mood === "happy" ? "happy" : "sit"}
+                  streakDays={summary.streakDays}
+                  showSpeechBubble={false}
+                  sizeClassName="w-24 sm:w-28"
                 />
               </div>
               <div>
-                <p className="text-sm font-bold text-[var(--color-ink)]">
+                <p className="text-sm font-extrabold text-[var(--kotoba-navy)]">
                   {summary.mascotMessage.title}
                 </p>
-                <p className="mt-1 text-xs leading-relaxed text-[var(--color-ink-muted)]">
+                <p className="mt-1 text-xs leading-relaxed text-[#223656]">
                   {summary.mascotMessage.body}
                 </p>
               </div>
