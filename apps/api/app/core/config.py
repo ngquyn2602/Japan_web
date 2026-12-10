@@ -1,5 +1,6 @@
 """Typed application settings loaded from environment variables."""
 
+import os
 from functools import lru_cache
 from pathlib import Path
 
@@ -8,6 +9,17 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 DEFAULT_SQLITE_PATH = REPO_ROOT / "apps" / "api" / ".data" / "kotoba_api.db"
+
+PLACEHOLDER_SECRETS = frozenset(
+    {
+        "local_dev_jwt_secret_min_32_chars_change_me",
+        "kotoba_local_dev_otp_pepper_change_me",
+        "local_dev_auth_secret_min_32_chars_change_me",
+        "kotoba-local-dev-otp-secret-change-me",
+        "change_me",
+        "changeme",
+    }
+)
 
 
 class Settings(BaseSettings):
@@ -84,7 +96,35 @@ class Settings(BaseSettings):
 
     @property
     def is_production(self) -> bool:
-        return self.app_env.strip().lower() == "production"
+        return (
+            self.app_env.strip().lower() == "production"
+            or os.environ.get("NODE_ENV", "").strip().lower() == "production"
+            or os.environ.get("ENV", "").strip().lower() == "production"
+        )
+
+
+def validate_production_security(settings: Settings) -> None:
+    """Fail closed in production if unsafe dev flags or placeholder secrets remain."""
+    if not settings.is_production:
+        return
+    if settings.demo_otp_code.strip():
+        raise RuntimeError(
+            "Refusing to start in production when DEMO_OTP_CODE is set."
+        )
+    if not settings.cookie_secure:
+        raise RuntimeError(
+            "Refusing to start in production when COOKIE_SECURE is false."
+        )
+    jwt_val = settings.jwt_secret.strip()
+    if not jwt_val or jwt_val in PLACEHOLDER_SECRETS or len(jwt_val) < 32:
+        raise RuntimeError(
+            "Refusing to start in production with placeholder or short JWT_SECRET."
+        )
+    pepper_val = settings.otp_pepper.strip()
+    if not pepper_val or pepper_val in PLACEHOLDER_SECRETS or len(pepper_val) < 32:
+        raise RuntimeError(
+            "Refusing to start in production with placeholder or short AUTH_SECRET."
+        )
 
 
 @lru_cache(maxsize=1)

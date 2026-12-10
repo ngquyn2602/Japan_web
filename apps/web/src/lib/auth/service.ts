@@ -61,7 +61,12 @@ export const IP_MAX_PER_WINDOW = 10;
 export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 function getDevDemoOtpCode(): string | null {
-  if (process.env.NODE_ENV === "production") return null;
+  if (
+    process.env.NODE_ENV?.trim().toLowerCase() === "production" ||
+    process.env.ENV?.trim().toLowerCase() === "production"
+  ) {
+    return null;
+  }
   const raw = process.env.DEMO_OTP_CODE?.trim();
   if (!raw || !/^\d{6}$/.test(raw)) return null;
   return raw;
@@ -323,7 +328,7 @@ export async function verifyOtpAndCreateSession({
     const demoCode = getDevDemoOtpCode();
     const matched =
       verifyOtpHash(email, code, challenge.salt, challenge.codeHash) ||
-      (demoCode !== null && code === demoCode);
+      (demoCode !== null && email === "demo@kotoba.vn" && code === demoCode);
     if (!matched) {
       challenge.attempts += 1;
       const remaining = OTP_MAX_ATTEMPTS - challenge.attempts;

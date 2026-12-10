@@ -5,10 +5,12 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from unittest.mock import patch
 
+import pytest
 from app.core.config import Settings
 from app.core.security import hash_otp_code, verify_otp_hash
 from app.db.models import OtpChallenge
 from app.db.session import get_session_factory
+from app.main import create_app
 from app.middleware.rate_limit import rate_limiter
 from fastapi.testclient import TestClient
 from sqlalchemy import select
@@ -137,3 +139,65 @@ def test_otp_expiry_attempt_limit_and_rate_limit(
         )
         assert exp_resp.status_code == 400
         assert exp_resp.json()["error"]["code"] == "OTP_EXPIRED"
+
+
+def test_production_boot_guards_and_demo_otp_scope(
+    client: TestClient, test_settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # 1. Fail closed in production when DEMO_OTP_CODE is set
+    with pytest.raises(RuntimeError, match="DEMO_OTP_CODE"):
+        create_app(
+            Settings(
+                APP_ENV="production",
+                DEMO_OTP_CODE="123456",
+                COOKIE_SECURE=True,
+                JWT_SECRET="prod_jwt_secret_minimum_32_characters_long_unique",  # noqa: S106
+                AUTH_SECRET="prod_auth_secret_minimum_32_characters_long_unique",  # noqa: S106
+            )
+        )
+
+    # 2. Fail closed in production (via NODE_ENV/ENV) when COOKIE_SECURE is false
+    monkeypatch.setenv("ENV", "production")
+    with pytest.raises(RuntimeError, match="COOKIE_SECURE"):
+        create_app(
+            Settings(
+                APP_ENV="development",
+                DEMO_OTP_CODE="",
+                COOKIE_SECURE=False,
+                JWT_SECRET="prod_jwt_secret_minimum_32_characters_long_unique",  # noqa: S106
+                AUTH_SECRET="prod_auth_secret_minimum_32_characters_long_unique",  # noqa: S106
+            )
+        )
+
+    # 3. Fail closed in production with placeholder secrets
+    with pytest.raises(RuntimeError, match="JWT_SECRET"):
+        create_app(
+            Settings(
+                APP_ENV="production",
+                DEMO_OTP_CODE="",
+                COOKIE_SECURE=True,
+                JWT_SECRET="local_dev_jwt_secret_min_32_chars_change_me",  # noqa: S106
+                AUTH_SECRET="prod_auth_secret_minimum_32_characters_long_unique",  # noqa: S106
+            )
+        )
+    monkeypatch.delenv("ENV", raising=False)
+
+    # 4. In non-prod dev mode, DEMO_OTP_CODE works ONLY for demo@kotoba.vn, never arbitrary emails
+    test_settings.demo_otp_code = "654321"
+    with patch("app.services.mailer_service.MailerService.send_otp"):
+        rate_limiter.reset()
+        assert client.post("/api/v1/auth/send-otp", json={"email": "other@kotoba.vn"}).status_code == 200
+        other_res = client.post(
+            "/api/v1/auth/verify-otp",
+            json={"email": "other@kotoba.vn", "code": "654321"},
+        )
+        assert other_res.status_code == 400
+
+        rate_limiter.reset()
+        assert client.post("/api/v1/auth/send-otp", json={"email": "demo@kotoba.vn"}).status_code == 200
+        demo_res = client.post(
+            "/api/v1/auth/verify-otp",
+            json={"email": "demo@kotoba.vn", "code": "654321"},
+        )
+        assert demo_res.status_code == 200
+        assert demo_res.json()["data"]["isNew"] is False

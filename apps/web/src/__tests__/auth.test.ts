@@ -2,7 +2,11 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { isValidEmail, normalizeEmail } from "../lib/auth/crypto";
+import {
+  assertWebProductionSecurity,
+  isValidEmail,
+  normalizeEmail,
+} from "../lib/auth/crypto";
 import {
   deleteUserAccount,
   EMAIL_MAX_PER_WINDOW,
@@ -264,21 +268,38 @@ describe("Kotoba v2 passwordless OTP auth & survey", () => {
     expect(demoVerified.user.onboardingCompleted).toBe(true);
     expect(demoVerified.user.level).toBe("N3");
 
-    // Any other new email still triggers onboarding survey
+    // DEMO_OTP_CODE must NOT work for non-demo emails even in non-production
     const sentFresh = await requestOtp({ email: "fresh@kotoba.vn", ip: "10.0.0.6" });
     expect(sentFresh.ok).toBe(true);
-    const freshVerified = await verifyOtpAndCreateSession({
-      email: "fresh@kotoba.vn",
-      code: "123456",
-    });
-    if (!freshVerified.ok) throw new Error("Expected fresh verify to succeed");
-    expect(freshVerified.isNew).toBe(true);
+    const freshActual = extractLatestOtp(infoSpy);
+    if (freshActual !== "123456") {
+      const freshRejected = await verifyOtpAndCreateSession({
+        email: "fresh@kotoba.vn",
+        code: "123456",
+      });
+      expect(freshRejected.ok).toBe(false);
+    }
 
-    // Strictly ignored in production
+    // Prepare OTP while still in dev mailer mode, then enforce production rejection
     const sentProd = await requestOtp({ email: "prod@kotoba.vn", ip: "10.0.0.7" });
     expect(sentProd.ok).toBe(true);
     const prodActual = extractLatestOtp(infoSpy);
+
+    // Fail-closed production guards check
     vi.stubEnv("NODE_ENV", "production");
+    expect(() => assertWebProductionSecurity()).toThrow(/DEMO_OTP_CODE/);
+    vi.stubEnv("DEMO_OTP_CODE", "");
+    expect(() => assertWebProductionSecurity()).toThrow(/COOKIE_SECURE/);
+    vi.stubEnv("COOKIE_SECURE", "true");
+    vi.stubEnv("AUTH_SECRET", "kotoba-local-dev-otp-secret-change-me");
+    expect(() => assertWebProductionSecurity()).toThrow(/AUTH_SECRET/);
+    vi.stubEnv(
+      "AUTH_SECRET",
+      "prod_secret_at_least_32_characters_long_for_verification",
+    );
+    expect(() => assertWebProductionSecurity()).not.toThrow();
+
+    // Strictly ignored in production for demo@kotoba.vn and others
     if (prodActual !== "123456") {
       const prodRejected = await verifyOtpAndCreateSession({
         email: "prod@kotoba.vn",

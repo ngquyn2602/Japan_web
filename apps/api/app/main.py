@@ -5,7 +5,7 @@ from __future__ import annotations
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.core.config import Settings, get_settings
+from app.core.config import Settings, get_settings, validate_production_security
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
 from app.middleware.request_id import RequestIdMiddleware
@@ -27,6 +27,7 @@ from app.routes import (
 def create_app(settings_override: Settings | None = None) -> FastAPI:
     """Construct and configure the FastAPI application."""
     settings = settings_override or get_settings()
+    validate_production_security(settings)
     configure_logging(settings.log_level)
 
     application = FastAPI(

@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+export { assertWebProductionSecurity } from "@/lib/env/security";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 

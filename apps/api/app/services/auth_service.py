@@ -131,7 +131,7 @@ class AuthService:
             challenge.salt,
             challenge.code_hash,
             self.settings.otp_pepper,
-        ) or (demo_code is not None and code == demo_code)
+        ) or (demo_code is not None and normalized == "demo@kotoba.vn" and code == demo_code)
 
         if not is_match:
             challenge.attempts += 1
