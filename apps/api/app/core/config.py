@@ -86,6 +86,11 @@ class Settings(BaseSettings):
     openai_api_key: str = Field(default="", alias="OPENAI_API_KEY")
     ai_rate_limit_per_hour: int = Field(default=30, alias="AI_RATE_LIMIT_PER_HOUR")
 
+    # Rate Limiting & Proxy Trust
+    redis_url: str = Field(default="", alias="REDIS_URL")
+    trusted_proxy_ips_raw: str = Field(default="127.0.0.1,::1", alias="TRUSTED_PROXY_IPS")
+    admin_emails_raw: str = Field(default="admin@kotoba.vn", alias="ADMIN_EMAILS")
+
     @property
     def cors_origins(self) -> list[str]:
         origins = [o.strip() for o in self.cors_origins_raw.split(",") if o.strip()]
@@ -93,6 +98,14 @@ class Settings(BaseSettings):
         if "http://localhost:3001" in origins and "http://127.0.0.1:3001" not in origins:
             origins.append("http://127.0.0.1:3001")
         return origins
+
+    @property
+    def trusted_proxy_ips(self) -> set[str]:
+        return {ip.strip() for ip in self.trusted_proxy_ips_raw.split(",") if ip.strip()}
+
+    @property
+    def admin_emails(self) -> set[str]:
+        return {em.strip().lower() for em in self.admin_emails_raw.split(",") if em.strip()}
 
     @property
     def is_production(self) -> bool:

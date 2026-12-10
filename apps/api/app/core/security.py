@@ -55,6 +55,7 @@ def create_access_token(
     user_id: str,
     email: str,
     role: str,
+    session_id: str,
     settings: Settings,
 ) -> str:
     now = datetime.now(UTC)
@@ -62,6 +63,7 @@ def create_access_token(
         "sub": user_id,
         "email": email,
         "role": role,
+        "sid": session_id,
         "type": "access",
         "iat": int(now.timestamp()),
         "exp": int((now + timedelta(minutes=settings.access_token_ttl_minutes)).timestamp()),

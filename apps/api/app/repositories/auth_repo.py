@@ -102,11 +102,31 @@ class AuthRepository:
         )
         return self.db.scalar(stmt)
 
+    def get_active_session_by_id(
+        self, session_id: str
+    ) -> UserSession | None:
+        stmt = select(UserSession).where(
+            UserSession.id == session_id,
+            UserSession.revoked_at.is_(None),
+        )
+        return self.db.scalar(stmt)
+
     def revoke_session_by_hash(self, token_hash: str, now: datetime) -> None:
         stmt = (
             update(UserSession)
             .where(
                 UserSession.refresh_token_hash == token_hash,
+                UserSession.revoked_at.is_(None),
+            )
+            .values(revoked_at=now)
+        )
+        self.db.execute(stmt)
+
+    def revoke_session_by_id(self, session_id: str, now: datetime) -> None:
+        stmt = (
+            update(UserSession)
+            .where(
+                UserSession.id == session_id,
                 UserSession.revoked_at.is_(None),
             )
             .values(revoked_at=now)

@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings
 from app.db.models import User
-from app.middleware.rate_limit import get_client_ip, rate_limiter
+from app.middleware.rate_limit import get_rate_limiter, resolve_client_ip
 from app.schemas.auth import (
     AuthSessionPayload,
     SendOtpRequest,
@@ -27,7 +27,7 @@ class AuthController:
         self.service = AuthService(
             db=db,
             settings=settings,
-            limiter=rate_limiter,
+            limiter=get_rate_limiter(db=db, settings=settings),
             mailer=MailerService(settings),
         )
 
@@ -56,9 +56,13 @@ class AuthController:
     def _clear_auth_cookies(self, response: Response) -> None:
         response.delete_cookie("kotoba_api_access", path="/")
         response.delete_cookie(self.settings.session_cookie_name, path="/")
+        response.delete_cookie("kotoba_session", path="/")
 
     def send_otp(self, body: SendOtpRequest, request: Request) -> dict[str, object]:
-        self.service.send_otp(email=body.email, client_ip=get_client_ip(request))
+        self.service.send_otp(
+            email=body.email,
+            client_ip=resolve_client_ip(request, self.settings),
+        )
         return ok_response(
             {
                 "sent": True,
@@ -98,7 +102,12 @@ class AuthController:
 
     def logout(self, request: Request, response: Response) -> dict[str, object]:
         refresh_token = request.cookies.get(self.settings.session_cookie_name)
-        self.service.logout(refresh_token)
+        access_token = request.cookies.get("kotoba_api_access")
+        if not access_token:
+            auth_hdr = request.headers.get("authorization", "")
+            if auth_hdr.lower().startswith("bearer "):
+                access_token = auth_hdr[7:].strip()
+        self.service.logout(refresh_token, access_token=access_token)
         self._clear_auth_cookies(response)
         return ok_response({"loggedOut": True})
 

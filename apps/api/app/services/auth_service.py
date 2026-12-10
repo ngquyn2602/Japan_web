@@ -10,6 +10,7 @@ from app.core.config import Settings
 from app.core.errors import AppError, RateLimitError, UnauthorizedError
 from app.core.security import (
     create_access_token,
+    decode_access_token,
     generate_otp_code,
     generate_random_token,
     hash_otp_code,
@@ -18,7 +19,7 @@ from app.core.security import (
     verify_otp_hash,
 )
 from app.db.models import User
-from app.middleware.rate_limit import SlidingWindowLimiter
+from app.middleware.rate_limit import RateLimiterBackend
 from app.repositories.auth_repo import AuthRepository
 from app.services.mailer_service import MailerService
 
@@ -35,7 +36,7 @@ class AuthService:
         *,
         db: Session,
         settings: Settings,
-        limiter: SlidingWindowLimiter,
+        limiter: RateLimiterBackend,
         mailer: MailerService,
     ) -> None:
         self.db = db
@@ -153,17 +154,21 @@ class AuthService:
         challenge.consumed_at = now
 
         user = self.repo.get_user_by_email(normalized)
+        is_admin = normalized in self.settings.admin_emails
         if user is None:
             is_demo = demo_code is not None and normalized == "demo@kotoba.vn"
             user = self.repo.create_user(
                 email=normalized,
+                role="admin" if is_admin else "learner",
                 display_name=normalized.split("@", 1)[0],
                 onboarding_completed=is_demo,
             )
+        elif is_admin and user.role != "admin":
+            user.role = "admin"
         is_new = not user.onboarding_completed
 
         refresh_token = generate_random_token()
-        self.repo.create_session(
+        session = self.repo.create_session(
             user_id=user.id,
             refresh_token_hash=hash_token(refresh_token),
             expires_at=now + timedelta(days=self.settings.refresh_token_ttl_days),
@@ -174,6 +179,7 @@ class AuthService:
             user_id=user.id,
             email=user.email,
             role=user.role,
+            session_id=session.id,
             settings=self.settings,
         )
         return user, is_new, access_token, refresh_token
@@ -198,7 +204,7 @@ class AuthService:
         # Rotate refresh token on each refresh.
         session.revoked_at = now
         next_refresh = generate_random_token()
-        self.repo.create_session(
+        next_session = self.repo.create_session(
             user_id=user.id,
             refresh_token_hash=hash_token(next_refresh),
             expires_at=now + timedelta(days=self.settings.refresh_token_ttl_days),
@@ -209,12 +215,24 @@ class AuthService:
             user_id=user.id,
             email=user.email,
             role=user.role,
+            session_id=next_session.id,
             settings=self.settings,
         )
         return user, access_token, next_refresh
 
-    def logout(self, refresh_token: str | None) -> None:
-        if not refresh_token:
-            return
-        self.repo.revoke_session_by_hash(hash_token(refresh_token), datetime.now(UTC))
-        self.db.commit()
+    def logout(
+        self, refresh_token: str | None, *, access_token: str | None = None
+    ) -> None:
+        now = datetime.now(UTC)
+        revoked_any = False
+        if refresh_token:
+            self.repo.revoke_session_by_hash(hash_token(refresh_token), now)
+            revoked_any = True
+        if access_token:
+            decoded = decode_access_token(access_token, self.settings)
+            sid = decoded.get("sid") if decoded else None
+            if isinstance(sid, str):
+                self.repo.revoke_session_by_id(sid, now)
+                revoked_any = True
+        if revoked_any:
+            self.db.commit()

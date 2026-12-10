@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings
 from app.db.models import User
-from app.middleware.rate_limit import rate_limiter
+from app.middleware.rate_limit import get_rate_limiter
 from app.schemas.common import ok_response
 from app.schemas.learning import (
     AiExplainAnswerRequest,
@@ -48,7 +48,7 @@ class LearningController:
         self.ai = AiService(
             db=db,
             settings=settings,
-            limiter=rate_limiter,
+            limiter=get_rate_limiter(db=db, settings=settings),
             provider=ai_provider,
         )
 

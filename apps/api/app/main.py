@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import Settings, get_settings, validate_production_security
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
+from app.middleware.csrf import CsrfProtectionMiddleware
 from app.middleware.request_id import RequestIdMiddleware
 from app.routes import (
     ai,
@@ -39,14 +40,20 @@ def create_app(settings_override: Settings | None = None) -> FastAPI:
         version=settings.app_version,
     )
 
-    application.add_middleware(RequestIdMiddleware)
+    application.add_middleware(CsrfProtectionMiddleware, settings=settings)
     application.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
-        allow_headers=["Content-Type", "Authorization", "X-Request-ID"],
+        allow_headers=[
+            "Content-Type",
+            "Authorization",
+            "X-Request-ID",
+            "X-Kotoba-Client",
+        ],
     )
+    application.add_middleware(RequestIdMiddleware)
 
     register_exception_handlers(application)
 

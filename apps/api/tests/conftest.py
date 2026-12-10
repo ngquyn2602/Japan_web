@@ -24,6 +24,7 @@ def test_settings(tmp_path: Path) -> Settings:
         KOTOBA_DATABASE_URL=f"sqlite:///{db_file.as_posix()}",
         JWT_SECRET="test_jwt_secret_key_min_32_characters_long",  # noqa: S106
         AUTH_SECRET="test_otp_pepper_min_32_characters_long",  # noqa: S106
+        REDIS_URL="",
         EMAIL_PROVIDER="console",
         COOKIE_SECURE=False,
         DEMO_OTP_CODE="",
@@ -55,6 +56,12 @@ def client(test_settings: Settings) -> Generator[TestClient, None, None]:
     app.dependency_overrides[get_db] = override_db
 
     with TestClient(app) as test_client:
+        test_client.headers.update(
+            {
+                "X-Kotoba-Client": "web",
+                "Origin": "http://localhost:3001",
+            }
+        )
         yield test_client
 
     get_engine_for_url.cache_clear()

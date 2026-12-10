@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.errors import AppError
 from app.db.models import User
-from app.middleware.rate_limit import SlidingWindowLimiter
+from app.middleware.rate_limit import RateLimiterBackend
 from app.repositories.learning_repo import LearningRepository
 from app.services.progress_service import ProgressService
 
@@ -118,7 +118,7 @@ class AiService:
         *,
         db: Session,
         settings: Settings,
-        limiter: SlidingWindowLimiter,
+        limiter: RateLimiterBackend,
         provider: AiProvider | None = None,
     ) -> None:
         self.db = db
