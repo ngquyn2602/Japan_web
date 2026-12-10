@@ -4,6 +4,7 @@ import {
   pickWordOfTheDay,
   PON_STATES,
   resolvePonAccessories,
+  shouldPonFetchProgress,
 } from "@/components/Pon";
 import {
   buildGuidedPracticeSession,
@@ -53,6 +54,13 @@ describe("Pon mascot states, tilt clamping, and streak accessories", () => {
     expect(first.word.length).toBeGreaterThan(0);
     expect(second.reading.length).toBeGreaterThan(0);
     expect(first.word).not.toBe(second.word);
+  });
+
+  it("never fetches /api/progress when visitor is unauthenticated or streakDays is given", () => {
+    expect(shouldPonFetchProgress(false, undefined)).toBe(false);
+    expect(shouldPonFetchProgress(false, 0)).toBe(false);
+    expect(shouldPonFetchProgress(true, 5)).toBe(false);
+    expect(shouldPonFetchProgress(true, undefined)).toBe(true);
   });
 });
 

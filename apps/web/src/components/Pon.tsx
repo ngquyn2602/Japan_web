@@ -144,6 +144,13 @@ function getVisibilitySnapshot(): boolean {
   return document.hidden;
 }
 
+export function shouldPonFetchProgress(
+  isAuthenticated: boolean,
+  streakDays?: number,
+): boolean {
+  return isAuthenticated && typeof streakDays !== "number";
+}
+
 export function Pon({
   state,
   streakDays,
@@ -175,7 +182,7 @@ export function Pon({
 
   // Optional API hook for streak accessories when authenticated and streakDays prop is omitted
   useEffect(() => {
-    if (!isAuthenticated || typeof streakDays === "number") return;
+    if (!shouldPonFetchProgress(isAuthenticated, streakDays)) return;
     let active = true;
     fetch("/api/progress")
       .then((res) => (res.ok ? res.json() : null))
