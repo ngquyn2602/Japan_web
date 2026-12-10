@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from logging.config import fileConfig
 
+import app.db.curriculum_models
+import app.db.learning_models
+import app.db.models  # noqa: F401
 from alembic import context
-
 from app.core.config import get_settings
 from app.db.base import Base
-import app.db.learning_models  # noqa: F401
-import app.db.models  # noqa: F401
 from app.db.session import build_engine
 
 config = context.config
