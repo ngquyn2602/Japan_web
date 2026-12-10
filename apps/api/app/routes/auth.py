@@ -10,7 +10,15 @@ from app.core.config import Settings, get_settings
 from app.db.models import User
 from app.db.session import get_db
 from app.middleware.auth import get_current_user
-from app.schemas.auth import SendOtpRequest, VerifyOtpRequest
+from app.schemas.auth import (
+    AuthSessionPayload,
+    LogoutPayload,
+    SendOtpPayload,
+    SendOtpRequest,
+    UserPublic,
+    VerifyOtpRequest,
+)
+from app.schemas.common import ApiResponse
 
 router = APIRouter(prefix="/api/v1/auth", tags=["Auth"])
 
@@ -22,7 +30,11 @@ def _controller(
     return AuthController(db=db, settings=settings)
 
 
-@router.post("/send-otp", summary="Gửi mã OTP 6 chữ số qua email")
+@router.post(
+    "/send-otp",
+    summary="Gửi mã OTP 6 chữ số qua email",
+    response_model=ApiResponse[SendOtpPayload],
+)
 def send_otp(
     body: SendOtpRequest,
     request: Request,
@@ -31,7 +43,11 @@ def send_otp(
     return ctrl.send_otp(body, request)
 
 
-@router.post("/verify-otp", summary="Xác thực OTP và tạo phiên đăng nhập")
+@router.post(
+    "/verify-otp",
+    summary="Xác thực OTP và tạo phiên đăng nhập",
+    response_model=ApiResponse[AuthSessionPayload],
+)
 def verify_otp(
     body: VerifyOtpRequest,
     response: Response,
@@ -40,7 +56,11 @@ def verify_otp(
     return ctrl.verify_otp(body, response)
 
 
-@router.post("/refresh", summary="Làm mới access token từ session cookie")
+@router.post(
+    "/refresh",
+    summary="Làm mới access token từ session cookie",
+    response_model=ApiResponse[AuthSessionPayload],
+)
 def refresh_session(
     request: Request,
     response: Response,
@@ -49,7 +69,11 @@ def refresh_session(
     return ctrl.refresh(request, response)
 
 
-@router.post("/logout", summary="Đăng xuất và thu hồi phiên hiện tại")
+@router.post(
+    "/logout",
+    summary="Đăng xuất và thu hồi phiên hiện tại",
+    response_model=ApiResponse[LogoutPayload],
+)
 def logout(
     request: Request,
     response: Response,
@@ -58,7 +82,11 @@ def logout(
     return ctrl.logout(request, response)
 
 
-@router.get("/me", summary="Lấy thông tin tài khoản hiện tại")
+@router.get(
+    "/me",
+    summary="Lấy thông tin tài khoản hiện tại",
+    response_model=ApiResponse[UserPublic],
+)
 def me(
     user: User = Depends(get_current_user),
     ctrl: AuthController = Depends(_controller),

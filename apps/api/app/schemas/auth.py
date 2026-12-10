@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from datetime import datetime
 
 from pydantic import Field, field_validator
 
@@ -47,12 +48,23 @@ class VerifyOtpRequest(ApiModel):
         return cleaned
 
 
+class SendOtpPayload(ApiModel):
+    sent: bool
+    message: str
+
+
+class LogoutPayload(ApiModel):
+    logged_out: bool
+
+
 class UserPublic(ApiModel):
     id: str
     email: str
     role: str
     display_name: str | None = None
     onboarding_completed: bool
+    created_at: datetime
+    updated_at: datetime
 
 
 class AuthSessionPayload(ApiModel):
