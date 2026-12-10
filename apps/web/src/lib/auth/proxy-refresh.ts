@@ -197,11 +197,11 @@ export async function runAuthProxy(
     );
 
     const res = NextResponse.next({ request: { headers: nextHeaders } });
-    for (const sc of setCookies) {
-      res.headers.append("set-cookie", sc);
-    }
     if (hasLegacyCookie) {
       res.cookies.delete(LEGACY_SESSION_COOKIE_NAME);
+    }
+    for (const sc of setCookies) {
+      res.headers.append("set-cookie", sc);
     }
     return res;
   } catch {

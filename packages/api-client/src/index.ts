@@ -139,15 +139,19 @@ export function createBrowserApiClient(options: BrowserApiClientOptions = {}) {
       headers.set("X-Kotoba-Client", "web");
     }
 
-    const requestCloneForRetry = req.method === "GET" || req.method === "HEAD" ? null : req.clone();
-    const proxiedReq = new Request(url.toString(), {
-      method: req.method,
-      headers,
-      body: req.method === "GET" || req.method === "HEAD" ? undefined : req.body,
-      credentials: "include",
-    });
+    const bodyBytes =
+      req.method === "GET" || req.method === "HEAD" ? undefined : await req.arrayBuffer();
+    const requestBody = bodyBytes && bodyBytes.byteLength > 0 ? bodyBytes : undefined;
 
-    const res = await baseFetch(proxiedReq);
+    const buildProxiedRequest = () =>
+      new Request(url.toString(), {
+        method: req.method,
+        headers,
+        body: requestBody,
+        credentials: "include",
+      });
+
+    const res = await baseFetch(buildProxiedRequest());
     if (
       res.status === 401 &&
       !SKIP_AUTO_REFRESH_PATHS.some((p) => url.pathname.startsWith(p))
@@ -159,17 +163,7 @@ export function createBrowserApiClient(options: BrowserApiClientOptions = {}) {
         credentials: "include",
       });
       if (refreshRes.ok) {
-        const retrySource = requestCloneForRetry ?? req;
-        const retryReq = new Request(url.toString(), {
-          method: retrySource.method,
-          headers,
-          body:
-            retrySource.method === "GET" || retrySource.method === "HEAD"
-              ? undefined
-              : retrySource.body,
-          credentials: "include",
-        });
-        return baseFetch(retryReq);
+        return baseFetch(buildProxiedRequest());
       }
       options.onUnauthorized?.();
     }
