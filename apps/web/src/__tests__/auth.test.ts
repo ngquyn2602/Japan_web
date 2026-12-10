@@ -2,6 +2,13 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { NextResponse } from "next/server";
+import {
+  clearSessionCookie,
+  isCookieSecure,
+  SESSION_COOKIE_NAME,
+  setSessionCookie,
+} from "../lib/auth/session-cookie";
 import {
   assertWebProductionSecurity,
   isValidEmail,
@@ -351,5 +358,24 @@ describe("Kotoba v2 passwordless OTP auth & survey", () => {
     expect(deleted.ok).toBe(true);
     const afterDelete = await getUserBySessionToken(verified.sessionToken);
     expect(afterDelete).toBeNull();
+  });
+
+  it("honors COOKIE_SECURE when setting and clearing session cookies", () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("COOKIE_SECURE", "");
+    expect(isCookieSecure()).toBe(false);
+
+    const devRes = NextResponse.json({ ok: true });
+    setSessionCookie(devRes, "tok-dev");
+    expect(devRes.cookies.get(SESSION_COOKIE_NAME)?.secure).toBe(false);
+
+    vi.stubEnv("COOKIE_SECURE", "true");
+    expect(isCookieSecure()).toBe(true);
+    const prodRes = NextResponse.json({ ok: true });
+    setSessionCookie(prodRes, "tok-prod");
+    expect(prodRes.cookies.get(SESSION_COOKIE_NAME)?.secure).toBe(true);
+    clearSessionCookie(prodRes);
+    expect(prodRes.cookies.get(SESSION_COOKIE_NAME)?.maxAge).toBe(0);
+    expect(prodRes.cookies.get(SESSION_COOKIE_NAME)?.secure).toBe(true);
   });
 });

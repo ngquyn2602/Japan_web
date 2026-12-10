@@ -3,10 +3,17 @@ import type { NextResponse } from "next/server";
 export const SESSION_COOKIE_NAME = "kotoba_session";
 export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
 
+export function isCookieSecure(): boolean {
+  const raw = process.env.COOKIE_SECURE?.trim().toLowerCase();
+  if (raw === "true") return true;
+  if (raw === "false") return false;
+  return process.env.NODE_ENV === "production";
+}
+
 export function setSessionCookie(response: NextResponse, token: string): void {
   response.cookies.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
-    secure: true,
+    secure: isCookieSecure(),
     sameSite: "lax",
     path: "/",
     maxAge: SESSION_MAX_AGE_SECONDS,
@@ -16,7 +23,7 @@ export function setSessionCookie(response: NextResponse, token: string): void {
 export function clearSessionCookie(response: NextResponse): void {
   response.cookies.set(SESSION_COOKIE_NAME, "", {
     httpOnly: true,
-    secure: true,
+    secure: isCookieSecure(),
     sameSite: "lax",
     path: "/",
     maxAge: 0,
