@@ -34,6 +34,7 @@ export function LoginGateBanner({
           <div className="relative shrink-0 self-center sm:self-center md:-mt-12 md:-ml-2">
             <Pon
               state="celebrate"
+              streakDays={0}
               showSpeechBubble={false}
               sizeClassName="w-20 sm:w-24 md:w-28"
             />

@@ -191,6 +191,7 @@ export function GuidedPracticeRunner({
           <div className="flex flex-col sm:flex-row sm:items-center gap-5">
             <Pon
               state="celebrate"
+              isAuthenticated={isAuthenticated}
               sizeClassName="w-24 sm:w-28"
               message={
                 accuracy >= 80
@@ -478,6 +479,7 @@ export function GuidedPracticeRunner({
         <div className="lg:col-span-4 flex flex-col items-center justify-center rounded-2xl border-2 border-[#16233B]/15 bg-[var(--kotoba-sky)]/55 p-5">
           <Pon
             state={ponMood}
+            isAuthenticated={isAuthenticated}
             sizeClassName="w-28 sm:w-32"
             message={
               !isAnswered

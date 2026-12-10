@@ -5,7 +5,7 @@ import {
   type AdminArticleStatus,
   type LicensedImportRecord,
 } from "./app-store";
-import { countRegisteredUsers } from "@/lib/auth/service";
+import { countRegisteredUsersTemp } from "@/lib/auth/profile-temp";
 import type { JlptLevel } from "@/types";
 
 const VALID_LEVELS = new Set<JlptLevel>(["N5", "N4", "N3", "N2", "N1"]);
@@ -13,7 +13,7 @@ const VALID_STATUSES = new Set<AdminArticleStatus>(["draft", "approved", "publis
 
 export async function getAdminOverviewStats() {
   const [userCount, storeStats] = await Promise.all([
-    countRegisteredUsers(),
+    countRegisteredUsersTemp(),
     withAppStoreLock((store) => {
       let totalSessions = 0;
       let totalSeconds = 0;

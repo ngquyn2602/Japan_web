@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useId, useRef, useState } from "react";
+import { sendOtpViaApi } from "@/lib/auth/browser-client";
 
 const CLIENT_EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const SHOW_DEMO_HINT = process.env.NEXT_PUBLIC_DEMO_HINT === "true";
@@ -43,19 +44,11 @@ export function EmailStep({ initialEmail, onSuccess }: EmailStepProps) {
     setError("");
     setSubmitting(true);
     try {
-      const response = await fetch("/api/auth/send-otp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim() }),
-      });
-      const data = (await response.json().catch(() => ({}))) as {
-        ok?: boolean;
-        error?: string;
-      };
+      const result = await sendOtpViaApi(email.trim());
 
-      if (!response.ok || !data.ok) {
+      if (!result.ok) {
         setError(
-          data.error ??
+          result.error ??
             "Không thể gửi mã xác nhận lúc này. Vui lòng kiểm tra lại email và thử lại.",
         );
         return;

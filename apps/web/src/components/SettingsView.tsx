@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { logoutViaApi } from "@/lib/auth/browser-client";
 import {
   SURVEY_GOALS,
   SURVEY_LEVELS,
@@ -96,7 +97,7 @@ export function SettingsView({ user }: SettingsViewProps) {
   };
 
   const handleLogout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
+    await logoutViaApi();
     router.push("/");
     router.refresh();
   };

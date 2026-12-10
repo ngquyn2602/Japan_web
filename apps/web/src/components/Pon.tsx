@@ -113,6 +113,7 @@ const STATE_ALT_LABEL: Record<PonState, string> = {
 interface PonProps {
   state?: PonState;
   streakDays?: number;
+  isAuthenticated?: boolean;
   message?: string;
   sizeClassName?: string;
   peek?: "none" | "top-right" | "bottom-right" | "left";
@@ -146,6 +147,7 @@ function getVisibilitySnapshot(): boolean {
 export function Pon({
   state,
   streakDays,
+  isAuthenticated = false,
   message,
   sizeClassName = "w-28 sm:w-32",
   peek = "none",
@@ -171,9 +173,9 @@ export function Pon({
   const [announcedWord, setAnnouncedWord] = useState<PonWordOfDay | null>(null);
   const clickTimerRef = useRef<number | null>(null);
 
-  // Optional API hook for streak accessories when streakDays prop is omitted
+  // Optional API hook for streak accessories when authenticated and streakDays prop is omitted
   useEffect(() => {
-    if (typeof streakDays === "number") return;
+    if (!isAuthenticated || typeof streakDays === "number") return;
     let active = true;
     fetch("/api/progress")
       .then((res) => (res.ok ? res.json() : null))
@@ -189,7 +191,7 @@ export function Pon({
     return () => {
       active = false;
     };
-  }, [streakDays]);
+  }, [isAuthenticated, streakDays]);
 
   // Auto-transition to "sleep" after 30s inactivity when state is idle ("sit" or undefined)
   useEffect(() => {

@@ -101,6 +101,7 @@ export function PublicLanding() {
               <div className="mb-4 flex justify-center sm:mb-0">
                 <Pon
                   state="sit"
+                  streakDays={0}
                   peek="top-right"
                   sizeClassName="w-28 sm:w-[136px]"
                   message="Bấm vào Pon để nghe 1 từ vựng hôm nay nhé!"

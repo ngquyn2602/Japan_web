@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useId, useRef, useState } from "react";
+import { sendOtpViaApi, verifyOtpViaApi } from "@/lib/auth/browser-client";
 
 const OTP_LENGTH = 6;
 const RESEND_SECONDS = 45;
@@ -48,27 +49,18 @@ export function OtpStep({
       setError("");
 
       try {
-        const response = await fetch("/api/auth/verify-otp", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, code }),
-        });
-        const data = (await response.json().catch(() => ({}))) as {
-          ok?: boolean;
-          isNew?: boolean;
-          error?: string;
-        };
+        const result = await verifyOtpViaApi(email, code);
 
-        if (!response.ok || !data.ok) {
+        if (!result.ok) {
           submittedCodeRef.current = null;
           setError(
-            data.error ??
+            result.error ??
               "Mã xác nhận chưa đúng hoặc đã hết hạn. Vui lòng kiểm tra lại mã 6 số hoặc bấm \"Gửi lại mã\".",
           );
           return;
         }
 
-        onVerified(Boolean(data.isNew));
+        onVerified(Boolean(result.isNew));
       } catch {
         submittedCodeRef.current = null;
         setError(
@@ -183,23 +175,14 @@ export function OtpStep({
     submittedCodeRef.current = null;
 
     try {
-      const response = await fetch("/api/auth/send-otp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
-      });
-      const data = (await response.json().catch(() => ({}))) as {
-        ok?: boolean;
-        error?: string;
-        retryAfterSeconds?: number;
-      };
+      const result = await sendOtpViaApi(email);
 
-      if (!response.ok || !data.ok) {
-        if (typeof data.retryAfterSeconds === "number" && data.retryAfterSeconds > 0) {
-          setCountdown(data.retryAfterSeconds);
+      if (!result.ok) {
+        if (typeof result.retryAfterSeconds === "number" && result.retryAfterSeconds > 0) {
+          setCountdown(result.retryAfterSeconds);
         }
         setError(
-          data.error ??
+          result.error ??
             "Không thể gửi lại mã lúc này. Vui lòng đợi giây lát rồi thử lại.",
         );
         return;
