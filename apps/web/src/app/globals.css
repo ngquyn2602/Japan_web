@@ -105,17 +105,64 @@
   --kotoba-chip-skill-hover-bg: #cffafe;
   --kotoba-chip-skill-border: #67e8f9;
   --kotoba-chip-skill-ink: #155e75;
-  --kotoba-coral-cta: #d43b50;
-  --kotoba-coral-cta-hover: #bd2f43;
-  --kotoba-coral-cta-active: #a62638;
-  --kotoba-text-body: #1e3a5f;
+  --kotoba-coral-cta: #d93852;
+  --kotoba-coral-cta-hover: #c42942;
+  --kotoba-coral-cta-active: #ab2037;
+  --kotoba-text-body: #16233B;
   --kotoba-space-1: 8px;
   --kotoba-space-2: 16px;
   --kotoba-space-3: 24px;
   --kotoba-space-4: 32px;
-  --kotoba-radius-card: 16px;
-  --kotoba-radius-inner: 12px;
+  --kotoba-radius-card: 22px;
+  --kotoba-radius-inner: 16px;
   --kotoba-radius-pill: 9999px;
+}
+
+.kotoba-btn-primary {
+  background-color: var(--kotoba-peach);
+  color: var(--kotoba-navy);
+  border: 2px solid var(--kotoba-navy);
+  box-shadow: 0 4px 0 var(--kotoba-navy);
+  font-weight: 800;
+  transition: transform 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.kotoba-btn-primary:hover {
+  background-color: #ff546e;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 0 var(--kotoba-navy);
+}
+
+.kotoba-btn-primary:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--kotoba-navy);
+}
+
+.kotoba-btn-secondary {
+  background-color: #ffffff;
+  color: var(--kotoba-navy);
+  border: 2px solid var(--kotoba-navy);
+  box-shadow: 0 4px 0 rgba(22, 35, 59, 0.22);
+  font-weight: 800;
+  transition: transform 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.kotoba-btn-secondary:hover {
+  background-color: var(--kotoba-sky);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 0 rgba(22, 35, 59, 0.28);
+}
+
+.kotoba-card-playful {
+  border-radius: 24px;
+  border: 2px solid rgba(22, 35, 59, 0.14);
+  box-shadow: var(--kotoba-shadow-card);
+}
+
+.kotoba-stamp-card {
+  border-radius: 20px;
+  border: 2px dashed rgba(22, 35, 59, 0.28);
+  box-shadow: 0 10px 24px -14px rgba(22, 35, 59, 0.28);
 }
 
 /* Gentle falling sakura petals for sky-blue theme (kept behind content layers) */
