@@ -1,0 +1,98 @@
+name: Kotoba CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-api:
+    name: Backend API (Lint, Mypy, Alembic Postgres, Pytest)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: kotoba
+          POSTGRES_PASSWORD: kotoba_ci_password
+          POSTGRES_DB: kotoba_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    defaults:
+      run:
+        working-directory: apps/api
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python & uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install backend dependencies
+        run: uv sync --frozen --all-extras
+
+      - name: Run Ruff lint
+        run: uv run ruff check app tests
+
+      - name: Run Mypy typecheck
+        run: uv run mypy app tests
+
+      - name: Migrate, seed & validate curriculum against PostgreSQL 16
+        env:
+          KOTOBA_DATABASE_URL: postgresql+psycopg://kotoba:kotoba_ci_password@localhost:5432/kotoba_ci
+          JWT_SECRET: ci_test_jwt_secret_minimum_32_characters_long
+          AUTH_SECRET: ci_test_auth_secret_minimum_32_characters_long
+        run: |
+          uv run alembic upgrade head
+          uv run python -m app.scripts.seed
+          uv run python -m app.scripts.seed_curriculum
+          uv run python -m app.scripts.validate_content
+
+      - name: Run Pytest suite
+        run: uv run pytest
+
+  frontend-web:
+    name: Frontend Web (Typegen, Lint, Typecheck, Vitest, Build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Generate Next.js route types
+        run: npx next typegen
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Run TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Run Vitest unit suite
+        run: npm test
+
+      - name: Run Next.js production build
+        run: npm run build
