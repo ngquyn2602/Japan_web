@@ -10,8 +10,8 @@ import {
 import { getLevelTheme } from "@/lib/theme/levels";
 import type { JlptLevel } from "@/types";
 import { LoginGateBanner } from "./LoginGateBanner";
+import { Pon } from "./Pon";
 import { SakuraPetals } from "./SakuraPetals";
-import { RedPandaMascot } from "./login/RedPandaMascot";
 import { LevelChip } from "./ui/LevelChip";
 import { FujiSticker, KanjiWatermark, ToriiSticker, WaveDivider } from "./ui/WaveDivider";
 
@@ -97,15 +97,14 @@ export function PublicLanding() {
 
           <div className="relative z-10 lg:col-span-5 pt-4 sm:pt-14 lg:pt-8">
             <div className="kotoba-card-playful relative overflow-visible bg-[var(--kotoba-cream)] p-6 sm:p-8">
-              {/* Mascot Pon: centered at top on mobile, peeking cleanly at top-right on desktop */}
-              <div
-                className="pointer-events-auto mb-4 flex flex-col items-center self-center sm:mb-0 sm:absolute sm:-top-20 sm:-right-3 z-10"
-                aria-hidden="true"
-              >
-                <span className="font-ja mb-1 -rotate-6 rounded-full border-2 border-[var(--kotoba-navy)] bg-[var(--kotoba-mint)] px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--kotoba-navy)] shadow-[0_2px_0_#16233B]">
-                  がんばろう！
-                </span>
-                <RedPandaMascot className="w-28 sm:w-[136px]" mood="happy" />
+              {/* Interactive 6-state Mascot Pon peeking from top-right edge */}
+              <div className="mb-4 flex justify-center sm:mb-0">
+                <Pon
+                  state="sit"
+                  peek="top-right"
+                  sizeClassName="w-28 sm:w-[136px]"
+                  message="Bấm vào Pon để nghe 1 từ vựng hôm nay nhé!"
+                />
               </div>
 
               <div className="flex flex-col justify-center sm:pr-32">

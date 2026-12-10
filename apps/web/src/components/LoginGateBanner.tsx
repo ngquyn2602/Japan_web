@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Route } from "next";
-import { RedPandaMascot } from "./login/RedPandaMascot";
+import { Pon } from "./Pon";
 
 interface LoginGateBannerProps {
   title?: string;
@@ -32,7 +32,11 @@ export function LoginGateBanner({
       <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
           <div className="relative shrink-0 self-center sm:self-center md:-mt-12 md:-ml-2">
-            <RedPandaMascot className="w-20 sm:w-24 md:w-28" mood="happy" />
+            <Pon
+              state="celebrate"
+              showSpeechBubble={false}
+              sizeClassName="w-20 sm:w-24 md:w-28"
+            />
           </div>
           <div>
             <p className="text-[13px] font-extrabold uppercase tracking-wider text-[var(--color-sky-dark)]">
