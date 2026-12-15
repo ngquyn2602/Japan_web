@@ -110,3 +110,90 @@ class Sm2Scheduler:
             due_at=timestamp + timedelta(days=interval_days),
             algorithm=self.algorithm_name,
         )
+
+
+LEECH_LAPSE_THRESHOLD = 8
+
+
+class SimplifiedSm2Scheduler:
+    """F3 Simplified SM-2 scheduler implementing Again/Hard/Good/Easy (1d/3d/round*ease)."""
+
+    algorithm_name = "simplified_sm2"
+
+    def schedule(
+        self,
+        current: SrsScheduleState,
+        rating: SrsRating,
+        *,
+        now: datetime | None = None,
+        in_session: bool = True,
+    ) -> SrsScheduleResult:
+        timestamp = now or datetime.now(UTC)
+        label = self._normalize_rating(rating)
+
+        ease = current.ease
+        repetitions = current.repetitions
+        lapses = current.lapses
+
+        if label == "again":
+            lapses += 1
+            ease = round(max(1.3, ease - 0.2), 2)
+            repetitions = 0
+            interval_days = 1
+            state = "relearning"
+            due_at = (
+                timestamp + timedelta(minutes=10)
+                if in_session
+                else timestamp + timedelta(days=1)
+            )
+        elif label == "hard":
+            ease = round(max(1.3, ease - 0.15), 2)
+            repetitions += 1
+            interval_days = max(1, round(current.interval_days * 1.2))
+            state = "review" if interval_days >= 3 else "learning"
+            due_at = timestamp + timedelta(days=interval_days)
+        elif label == "good":
+            ease = round(max(1.3, ease), 2)
+            if repetitions == 0:
+                interval_days = 1
+            elif repetitions == 1:
+                interval_days = 3
+            else:
+                interval_days = max(1, round(current.interval_days * ease))
+            repetitions += 1
+            state = "review" if interval_days >= 3 else "learning"
+            due_at = timestamp + timedelta(days=interval_days)
+        else:  # easy
+            if repetitions == 0:
+                good_interval = 1
+            elif repetitions == 1:
+                good_interval = 3
+            else:
+                good_interval = max(1, round(current.interval_days * ease))
+            interval_days = max(1, round(good_interval * 1.3))
+            ease = round(max(1.3, ease + 0.15), 2)
+            repetitions += 1
+            state = "review" if interval_days >= 3 else "learning"
+            due_at = timestamp + timedelta(days=interval_days)
+
+        return SrsScheduleResult(
+            ease=ease,
+            interval_days=interval_days,
+            repetitions=repetitions,
+            lapses=lapses,
+            state=state,
+            due_at=due_at,
+            algorithm=self.algorithm_name,
+        )
+
+    @staticmethod
+    def _normalize_rating(rating: SrsRating) -> Literal["again", "hard", "good", "easy"]:
+        if isinstance(rating, str):
+            return rating
+        if rating <= 2:
+            return "again"
+        if rating == 3:
+            return "hard"
+        if rating == 4:
+            return "good"
+        return "easy"

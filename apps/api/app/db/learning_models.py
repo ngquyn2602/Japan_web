@@ -37,6 +37,8 @@ class UserProfile(Base):
     daily_goal_minutes: Mapped[int] = mapped_column(Integer, nullable=False, default=20)
     show_furigana: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     timezone: Mapped[str] = mapped_column(String(64), nullable=False, default="Asia/Ho_Chi_Minh")
+    daily_new_limit: Mapped[int] = mapped_column(Integer, nullable=False, default=10)
+    daily_review_limit: Mapped[int] = mapped_column(Integer, nullable=False, default=100)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now
     )

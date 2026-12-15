@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 import app.db.curriculum_models
 import app.db.f1_models
+import app.db.f3_models
 import app.db.learning_models
 import app.db.models  # noqa: F401
 from app.core.config import Settings, get_settings

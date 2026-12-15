@@ -6,6 +6,7 @@ from logging.config import fileConfig
 
 import app.db.curriculum_models
 import app.db.f1_models
+import app.db.f3_models
 import app.db.learning_models
 import app.db.models  # noqa: F401
 from alembic import context
