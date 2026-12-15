@@ -22,6 +22,7 @@ from app.routes import (
     progress,
     reports,
     srs,
+    streak,
 )
 
 
@@ -68,6 +69,7 @@ def create_app(settings_override: Settings | None = None) -> FastAPI:
     application.include_router(ai.router)
     application.include_router(lessons.router)
     application.include_router(curriculum.router)
+    application.include_router(streak.router)
 
     return application
 

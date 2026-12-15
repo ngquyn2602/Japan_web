@@ -11,6 +11,8 @@ from app.db.models import User
 from app.db.session import get_db
 from app.middleware.auth import get_current_user
 from app.schemas.learning import SurveyRequest
+from app.schemas.streak import TimezoneUpdateRequest
+from app.services.streak_service import StreakService
 
 router = APIRouter(prefix="/api/v1/profile", tags=["Profile"])
 
@@ -54,3 +56,15 @@ def delete_account(
     ctrl: LearningController = Depends(_ctrl),
 ) -> dict[str, object]:
     return ctrl.delete_account(user, response)
+
+
+@router.patch("/timezone", summary="Cập nhật múi giờ học tập không làm mất chuỗi (F1)")
+def update_timezone(
+    body: TimezoneUpdateRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict[str, object]:
+    from app.schemas.common import ok_response
+
+    summary = StreakService(db).update_timezone(user, body.timezone)
+    return ok_response(summary.model_dump(by_alias=True))

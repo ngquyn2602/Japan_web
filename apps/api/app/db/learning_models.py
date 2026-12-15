@@ -36,6 +36,7 @@ class UserProfile(Base):
     target_level: Mapped[str] = mapped_column(String(20), nullable=False, default="N5")
     daily_goal_minutes: Mapped[int] = mapped_column(Integer, nullable=False, default=20)
     show_furigana: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    timezone: Mapped[str] = mapped_column(String(64), nullable=False, default="Asia/Ho_Chi_Minh")
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now
     )
@@ -81,6 +82,7 @@ class UserStreak(Base):
     streak_days: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     longest_streak: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     last_studied_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    freezes: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     today_attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     today_correct: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     today_reviews: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
