@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import type { Route } from "next";
+import { createServerApiClient, type components } from "@jpan/api-client";
 import { AppShell } from "@/components/AppShell";
 import { HomeDashboard } from "@/components/HomeDashboard";
 import { getLessonById } from "@/data/curriculum/lessons";
@@ -7,8 +8,11 @@ import {
   LEVEL_OVERVIEWS,
   normalizeTargetLevel,
 } from "@/data/curriculum/overview";
-import { getServerUser } from "@/lib/auth/server";
+import { getApiCookieHeaderFromStore, getServerUser } from "@/lib/auth/server";
 import { getUserProgress, summarizeUserProgress } from "@/lib/data/app-store";
+
+type PonStateDto = components["schemas"]["PonStatePayload"];
+type StreakSummaryDto = components["schemas"]["StreakSummaryPayload"];
 
 export const dynamic = "force-dynamic";
 
@@ -21,9 +25,32 @@ export default async function HomePage() {
     redirect("/login?step=survey&next=/home" as Route);
   }
 
-  const progress = await getUserProgress(user.id);
+  const cookieHeader = await getApiCookieHeaderFromStore();
+  const apiClient = createServerApiClient({ cookieHeader });
+
+  const [progress, streakRes, ponRes] = await Promise.all([
+    getUserProgress(user.id),
+    apiClient.GET("/api/v1/streak").catch(() => null),
+    apiClient.GET("/api/v1/pon").catch(() => null),
+  ]);
+
+  const liveStreak: StreakSummaryDto | null =
+    streakRes && streakRes.response.ok && streakRes.data?.ok
+      ? streakRes.data.data
+      : null;
+  const livePon: PonStateDto | null =
+    ponRes && ponRes.response.ok && ponRes.data?.ok ? ponRes.data.data : null;
+
   const dailyGoalMinutes = user.dailyGoalMinutes ?? 20;
-  const summary = summarizeUserProgress(progress, dailyGoalMinutes);
+  const localSummary = summarizeUserProgress(progress, dailyGoalMinutes);
+  const summary = liveStreak
+    ? {
+        ...localSummary,
+        streakDays: liveStreak.current,
+        todayMinutes: Math.max(localSummary.todayMinutes, liveStreak.todayActivity.minutes),
+      }
+    : localSummary;
+
   const targetLevel = normalizeTargetLevel(user.level);
   const overview = LEVEL_OVERVIEWS[targetLevel];
 
@@ -64,6 +91,37 @@ export default async function HomePage() {
           dailyGoalMinutes,
         }}
         summary={summary}
+        streakMeta={
+          liveStreak
+            ? {
+                current: liveStreak.current,
+                longest: liveStreak.longest,
+                freezes: liveStreak.freezes,
+                xp: liveStreak.xp,
+                checkedInToday: liveStreak.checkedInToday,
+                cardsToday: liveStreak.todayActivity.cards,
+              }
+            : null
+        }
+        ponData={
+          livePon
+            ? {
+                mood: livePon.ponMood,
+                dialog: livePon.dialog,
+                unlockedCount: livePon.unlockedCount,
+                totalCount: livePon.totalCount,
+                equippedItems: Object.values(livePon.equippedBySlot)
+                  .filter((item): item is NonNullable<typeof item> => Boolean(item))
+                  .map((item) => ({
+                    id: item.id,
+                    slug: item.slug,
+                    slot: item.slot,
+                    nameVi: item.nameVi,
+                    assetUrl: item.assetUrl,
+                  })),
+              }
+            : null
+        }
         nextLesson={{
           id: nextLessonId,
           title: nextLessonObj?.title ?? overview.sampleLessonTitle,

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   clampTilt,
+  mapPonStateToSprite,
   pickWordOfTheDay,
   PON_STATES,
   resolvePonAccessories,
@@ -23,8 +24,12 @@ describe("Design tokens & JLPT level color themes", () => {
 });
 
 describe("Pon mascot states, tilt clamping, and streak accessories", () => {
-  it("defines all 6 required mascot states", () => {
+  it("defines all 6 required mascot states and maps F2 mood aliases cleanly", () => {
     expect(PON_STATES).toEqual(["sit", "stand", "happy", "sad", "sleep", "celebrate"]);
+    expect(mapPonStateToSprite("idle")).toBe("sit");
+    expect(mapPonStateToSprite("cheer")).toBe("celebrate");
+    expect(mapPonStateToSprite("sleepy")).toBe("sleep");
+    expect(mapPonStateToSprite("miss")).toBe("sad");
   });
 
   it("clamps cursor tilt inside max degree bounds", () => {

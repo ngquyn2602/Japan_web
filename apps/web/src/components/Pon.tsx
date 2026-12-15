@@ -8,8 +8,9 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { createBrowserApiClient } from "@jpan/api-client";
 
-export type PonState =
+export type PonSpriteState =
   | "sit"
   | "stand"
   | "happy"
@@ -17,7 +18,10 @@ export type PonState =
   | "sleep"
   | "celebrate";
 
-export const PON_STATES: readonly PonState[] = [
+export type PonMoodAlias = "idle" | "happy" | "cheer" | "sleepy" | "miss";
+export type PonState = PonSpriteState | PonMoodAlias;
+
+export const PON_STATES: readonly PonSpriteState[] = [
   "sit",
   "stand",
   "happy",
@@ -25,6 +29,14 @@ export const PON_STATES: readonly PonState[] = [
   "sleep",
   "celebrate",
 ] as const;
+
+export interface PonEquippedAccessory {
+  id: string;
+  slug: string;
+  slot: "head" | "eyes" | "neck" | "ear" | string;
+  nameVi: string;
+  assetUrl: string;
+}
 
 export interface PonWordOfDay {
   word: string;
@@ -74,7 +86,29 @@ export function pickWordOfTheDay(indexSeed: number): PonWordOfDay {
   return PON_WORDS_OF_THE_DAY[safeIndex]!;
 }
 
-const DEFAULT_LINES: Record<PonState, { ja: string; vi: string }> = {
+export function mapPonStateToSprite(state?: PonState): PonSpriteState {
+  switch (state) {
+    case "idle":
+    case "sit":
+    case undefined:
+      return "sit";
+    case "cheer":
+    case "celebrate":
+      return "celebrate";
+    case "sleepy":
+    case "sleep":
+      return "sleep";
+    case "miss":
+    case "sad":
+      return "sad";
+    case "stand":
+      return "stand";
+    case "happy":
+      return "happy";
+  }
+}
+
+const DEFAULT_LINES: Record<PonSpriteState, { ja: string; vi: string }> = {
   sit: {
     ja: "いっしょに勉強しよう！",
     vi: "Bấm vào Pon để nghe từ vựng hôm nay nhé!",
@@ -88,32 +122,34 @@ const DEFAULT_LINES: Record<PonState, { ja: string; vi: string }> = {
     vi: "Chuẩn rồi! Giữ vững phong độ nhé!",
   },
   sad: {
-    ja: "ドンマイ！もう一回！",
-    vi: "Không sao đâu, đọc lại giải thích rồi thử tiếp nhé!",
+    ja: "ドンマイ！また一緒に歩もう。",
+    vi: "Không sao đâu, mình cùng ôn nhẹ nhàng từng bước nhé!",
   },
   sleep: {
     ja: "すやすや…zzz",
-    vi: "Pon chợp mắt chút sau 30 giây chờ bạn…",
+    vi: "Pon chợp mắt chờ bạn chút nhé…",
   },
   celebrate: {
-    ja: "やったね！最高！",
-    vi: "Chúc mừng cột mốc mới của bạn!",
+    ja: "やったね！目標達成！",
+    vi: "Tuyệt vời! Bạn đã đạt cột mốc hôm nay rồi!",
   },
 };
 
-const STATE_ALT_LABEL: Record<PonState, string> = {
+const STATE_ALT_LABEL: Record<PonSpriteState, string> = {
   sit: "Linh vật Pon gấu trúc đỏ đang ngồi nghỉ chờ bạn học tiếng Nhật",
   stand: "Linh vật Pon đang đứng vẫy tay sẵn sàng bắt đầu",
   happy: "Linh vật Pon đang vui mừng vì bạn trả lời đúng",
-  sad: "Linh vật Pon đang động viên bạn thử lại",
-  sleep: "Linh vật Pon đang ngủ gật vì bạn tạm dừng 30 giây",
-  celebrate: "Linh vật Pon đang ăn mừng thành tích chuỗi ngày học",
+  sad: "Linh vật Pon đang dịu dàng động viên bạn",
+  sleep: "Linh vật Pon đang ngủ gật chờ bạn quay lại",
+  celebrate: "Linh vật Pon đang nhảy ăn mừng thành tích chuỗi ngày học",
 };
 
 interface PonProps {
   state?: PonState;
   streakDays?: number;
   isAuthenticated?: boolean;
+  equippedItems?: PonEquippedAccessory[];
+  dialogOverride?: { ja: string; vi: string };
   message?: string;
   sizeClassName?: string;
   peek?: "none" | "top-right" | "bottom-right" | "left";
@@ -155,6 +191,8 @@ export function Pon({
   state,
   streakDays,
   isAuthenticated = false,
+  equippedItems,
+  dialogOverride,
   message,
   sizeClassName = "w-28 sm:w-32",
   peek = "none",
@@ -165,6 +203,7 @@ export function Pon({
   const [sleeping, setSleeping] = useState(false);
   const [clickedHappy, setClickedHappy] = useState(false);
   const [fetchedStreak, setFetchedStreak] = useState<number>(0);
+  const [fetchedEquipped, setFetchedEquipped] = useState<PonEquippedAccessory[] | null>(null);
   const tabHidden = useSyncExternalStore(
     subscribeVisibility,
     getVisibilitySnapshot,
@@ -180,30 +219,43 @@ export function Pon({
   const [announcedWord, setAnnouncedWord] = useState<PonWordOfDay | null>(null);
   const clickTimerRef = useRef<number | null>(null);
 
-  // Optional API hook for streak accessories when authenticated and streakDays prop is omitted
+  // Fetch F2 Pon state from single source of truth (/backend-api/pon) only when authenticated
   useEffect(() => {
-    if (!shouldPonFetchProgress(isAuthenticated, streakDays)) return;
+    if (!shouldPonFetchProgress(isAuthenticated, streakDays) || equippedItems !== undefined) {
+      return;
+    }
     let active = true;
-    fetch("/api/progress")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!active || !data?.summary) return;
-        if (typeof data.summary.streakDays === "number") {
-          setFetchedStreak(data.summary.streakDays);
-        }
+    const client = createBrowserApiClient();
+    client
+      .GET("/api/v1/pon")
+      .then((res) => {
+        if (!active || !res.response.ok || !res.data?.ok) return;
+        const ponData = res.data.data;
+        setFetchedStreak(ponData.streakCurrent);
+        const equipped = Object.values(ponData.equippedBySlot)
+          .filter((item): item is NonNullable<typeof item> => Boolean(item))
+          .map((item) => ({
+            id: item.id,
+            slug: item.slug,
+            slot: item.slot,
+            nameVi: item.nameVi,
+            assetUrl: item.assetUrl,
+          }));
+        setFetchedEquipped(equipped);
       })
       .catch(() => {
-        // Silent fallback for anonymous visitors
+        // Silent fallback when API is temporarily unreachable
       });
     return () => {
       active = false;
     };
-  }, [isAuthenticated, streakDays]);
+  }, [equippedItems, isAuthenticated, streakDays]);
 
-  // Auto-transition to "sleep" after 30s inactivity when state is idle ("sit" or undefined)
+  // Auto-transition to "sleep" after 30s inactivity when state is idle/sit
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (state && state !== "sit") {
+    const mapped = mapPonStateToSprite(state);
+    if (state && mapped !== "sit") {
       return;
     }
     let timer = window.setTimeout(() => setSleeping(true), 30_000);
@@ -233,18 +285,26 @@ export function Pon({
   }, []);
 
   const effectiveStreak = typeof streakDays === "number" ? streakDays : fetchedStreak;
-  const unlockedAccessories = useMemo(
-    () => resolvePonAccessories(effectiveStreak),
-    [effectiveStreak],
+  const activeEquipped = useMemo(
+    () => equippedItems ?? fetchedEquipped ?? [],
+    [equippedItems, fetchedEquipped],
+  );
+  const legacyAccessories = useMemo(
+    () =>
+      activeEquipped.length === 0 && typeof streakDays === "number" && equippedItems === undefined
+        ? resolvePonAccessories(effectiveStreak)
+        : [],
+    [activeEquipped.length, effectiveStreak, equippedItems, streakDays],
   );
 
-  const displayState: PonState = useMemo(() => {
+  const requestedSpriteState = mapPonStateToSprite(state);
+  const displayState: PonSpriteState = useMemo(() => {
     if (clickedHappy) return "happy";
-    if (state && state !== "sit") return state;
+    if (state && requestedSpriteState !== "sit") return requestedSpriteState;
     if (hovered) return "stand";
     if (sleeping) return "sleep";
-    return state ?? "sit";
-  }, [clickedHappy, hovered, sleeping, state]);
+    return requestedSpriteState;
+  }, [clickedHappy, hovered, requestedSpriteState, sleeping, state]);
 
   const handleActivate = useCallback(() => {
     setSleeping(false);
@@ -306,9 +366,11 @@ export function Pon({
         ja: `${announcedWord.word}（${announcedWord.reading}）`,
         vi: `Từ hôm nay (${announcedWord.level}): ${announcedWord.meaningVi}`,
       }
-    : message
-      ? { ja: DEFAULT_LINES[displayState].ja, vi: message }
-      : DEFAULT_LINES[displayState];
+    : dialogOverride
+      ? dialogOverride
+      : message
+        ? { ja: DEFAULT_LINES[displayState].ja, vi: message }
+        : DEFAULT_LINES[displayState];
 
   return (
     <div
@@ -319,7 +381,7 @@ export function Pon({
       {showSpeechBubble && (
         <div
           aria-live="polite"
-          className="relative max-w-[230px] rounded-2xl border-2 border-[var(--kotoba-navy)] bg-white px-3 py-2 text-left shadow-[0_4px_0_#16233B]"
+          className="relative max-w-[235px] rounded-2xl border-2 border-[var(--kotoba-navy)] bg-white px-3 py-2 text-left shadow-[0_4px_0_#16233B]"
         >
           <p className="font-ja text-xs font-bold text-[#C9374E]" lang="ja">
             {bubbleCopy.ja}
@@ -327,10 +389,16 @@ export function Pon({
           <p className="mt-0.5 text-[11px] font-semibold leading-snug text-[var(--kotoba-navy)]">
             {bubbleCopy.vi}
           </p>
-          {unlockedAccessories.length > 0 && (
+          {activeEquipped.length > 0 ? (
             <p className="mt-1 text-[10px] font-bold text-[#14532D]">
-              Chuỗi {effectiveStreak} ngày · {unlockedAccessories[unlockedAccessories.length - 1]?.label}
+              Chuỗi {effectiveStreak} ngày · Đang mặc {activeEquipped.length} phụ kiện
             </p>
+          ) : (
+            legacyAccessories.length > 0 && (
+              <p className="mt-1 text-[10px] font-bold text-[#14532D]">
+                Chuỗi {effectiveStreak} ngày · {legacyAccessories[legacyAccessories.length - 1]?.label}
+              </p>
+            )
           )}
         </div>
       )}
@@ -376,28 +444,23 @@ export function Pon({
             );
           })}
 
-          {/* Streak-unlocked accessories rendered declaratively over Pon */}
-          {unlockedAccessories.some((a) => a.id === "hachimaki") && (
-            <span
-              title="Băng đô Nỗ lực (chuỗi 3+ ngày)"
-              className="pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 rounded-full border-2 border-[var(--kotoba-navy)] bg-[var(--kotoba-peach)] px-2 py-0.5 text-[10px] font-extrabold text-[var(--kotoba-navy)] shadow-xs"
-            >
-              必勝
-            </span>
-          )}
-          {unlockedAccessories.some((a) => a.id === "crown") && (
-            <span
-              title="Vương miện Bậc thầy (chuỗi 30+ ngày)"
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-2 right-2 text-lg drop-shadow-xs"
-            >
-              👑
-            </span>
-          )}
+          {/* F2 Transparent SVG accessory layers stacked over Pon slots */}
+          {activeEquipped.map((acc) => (
+            <img
+              key={acc.id || acc.slug}
+              src={acc.assetUrl}
+              alt={acc.nameVi}
+              title={acc.nameVi}
+              width={512}
+              height={512}
+              className="pointer-events-none absolute inset-0 z-10 h-full w-full object-contain"
+            />
+          ))}
+
           {displayState === "sleep" && (
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute top-1 right-1 rounded-full border border-[var(--kotoba-navy)] bg-[var(--kotoba-sky)] px-1.5 py-0.5 font-mono text-[10px] font-extrabold text-[var(--kotoba-navy)]"
+              className="pointer-events-none absolute top-1 right-1 z-20 rounded-full border border-[var(--kotoba-navy)] bg-[var(--kotoba-sky)] px-1.5 py-0.5 font-mono text-[10px] font-extrabold text-[var(--kotoba-navy)]"
             >
               Zzz
             </span>

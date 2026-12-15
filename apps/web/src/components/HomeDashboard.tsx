@@ -9,7 +9,7 @@ import {
 } from "@/data/curriculum/overview";
 import type { SurveyGoal, SurveyLevel } from "@/lib/auth/types";
 import type { ProgressSummary } from "@/lib/data/app-store";
-import { Pon } from "./Pon";
+import { Pon, type PonEquippedAccessory, type PonState } from "./Pon";
 import { LevelChip } from "./ui/LevelChip";
 
 interface HomeDashboardProps {
@@ -21,6 +21,21 @@ interface HomeDashboardProps {
     dailyGoalMinutes: number;
   };
   summary: ProgressSummary;
+  streakMeta?: {
+    current: number;
+    longest: number;
+    freezes: number;
+    xp: number;
+    checkedInToday: boolean;
+    cardsToday: number;
+  } | null;
+  ponData?: {
+    mood: PonState;
+    dialog: { ja: string; vi: string };
+    unlockedCount: number;
+    totalCount: number;
+    equippedItems: PonEquippedAccessory[];
+  } | null;
   nextLesson: {
     id: string;
     title: string;
@@ -34,6 +49,8 @@ interface HomeDashboardProps {
 export function HomeDashboard({
   user,
   summary,
+  streakMeta,
+  ponData,
   nextLesson,
   levelCompletionPercent,
 }: HomeDashboardProps) {
@@ -153,19 +170,38 @@ export function HomeDashboard({
             <div className="flex flex-col sm:flex-row items-center gap-3">
               <div className="shrink-0 sm:-mt-12 sm:-ml-2">
                 <Pon
-                  state={summary.mascotMessage.mood === "happy" ? "happy" : "sit"}
-                  streakDays={summary.streakDays}
+                  state={
+                    ponData?.mood ??
+                    (summary.mascotMessage.mood === "happy" ? "happy" : "idle")
+                  }
+                  streakDays={streakMeta?.current ?? summary.streakDays}
+                  isAuthenticated
+                  equippedItems={ponData?.equippedItems}
+                  dialogOverride={ponData?.dialog}
                   showSpeechBubble={false}
                   sizeClassName="w-24 sm:w-28"
                 />
               </div>
               <div>
                 <p className="text-sm font-extrabold text-[var(--kotoba-navy)]">
-                  {summary.mascotMessage.title}
+                  {ponData?.dialog.vi ?? summary.mascotMessage.title}
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-[#223656]">
-                  {summary.mascotMessage.body}
+                  {streakMeta?.checkedInToday
+                    ? "Đã điểm danh hôm nay! Chuỗi ngày của bạn đã được ghi nhận."
+                    : `Hôm nay đã ôn ${streakMeta?.cardsToday ?? 0}/5 thẻ · Ôn 5 thẻ hoặc hoàn thành 1 bài học để điểm danh.`}
                 </p>
+                <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                  <span className="rounded-full border border-[var(--kotoba-navy)]/25 bg-white px-2.5 py-0.5 text-[var(--kotoba-navy)]">
+                    🧊 {streakMeta?.freezes ?? 0} thẻ đóng băng
+                  </span>
+                  <Link
+                    href={"/pon" as Route}
+                    className="rounded-full border border-[var(--kotoba-navy)] bg-[var(--kotoba-sun)] px-3 py-0.5 font-extrabold text-[var(--kotoba-navy)] hover:brightness-95"
+                  >
+                    Tủ đồ Pon ({ponData?.unlockedCount ?? 0}/{ponData?.totalCount ?? 4}) →
+                  </Link>
+                </div>
               </div>
             </div>
           </div>

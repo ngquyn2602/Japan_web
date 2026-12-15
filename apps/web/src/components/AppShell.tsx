@@ -46,6 +46,7 @@ export function AppShell({ user, children }: AppShellProps) {
     ...(user
       ? [
           { href: "/progress", label: "Tiến độ", matchPrefix: "/progress" },
+          { href: "/pon", label: "Tủ đồ Pon", matchPrefix: "/pon" },
           { href: "/settings", label: "Cài đặt", matchPrefix: "/settings" },
         ]
       : []),
