@@ -50,9 +50,7 @@ def get_optional_user(
 
     access_cookie = request.cookies.get("kotoba_api_access")
     if access_cookie:
-        user = _validate_jwt_session(access_cookie, repo=repo, settings=settings)
-        if user is not None:
-            return user
+        return _validate_jwt_session(access_cookie, repo=repo, settings=settings)
 
     refresh_cookie = request.cookies.get(settings.session_cookie_name)
     if refresh_cookie:

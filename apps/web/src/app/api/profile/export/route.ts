@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { getServerUser } from "@/lib/auth/server";
+import { createServerApiClient } from "@jpan/api-client";
+import { getApiCookieHeaderFromStore, getServerUser } from "@/lib/auth/server";
 import { getUserProgress } from "@/lib/data/app-store";
 
 export async function GET() {
@@ -11,7 +12,20 @@ export async function GET() {
     );
   }
 
-  const progress = await getUserProgress(user.id);
+  const cookieHeader = await getApiCookieHeaderFromStore();
+  let apiExport: unknown = null;
+  try {
+    const client = createServerApiClient({ cookieHeader });
+    const res = await client.GET("/api/v1/profile/export");
+    const body = res.data as { data?: unknown } | undefined;
+    if (res.response.ok && body && "data" in body) {
+      apiExport = body.data ?? null;
+    }
+  } catch {
+    // Non-fatal fallback during transition before all modules leave .data
+  }
+
+  const localProgress = await getUserProgress(user.id);
   const payload = {
     exportedAt: new Date().toISOString(),
     profile: {
@@ -23,7 +37,8 @@ export async function GET() {
       showFurigana: user.showFurigana ?? true,
       emailReminders: user.emailReminders ?? false,
     },
-    progress,
+    apiData: apiExport,
+    progress: localProgress,
   };
 
   return new NextResponse(JSON.stringify(payload, null, 2), {

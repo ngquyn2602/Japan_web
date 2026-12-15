@@ -2024,6 +2024,52 @@
         ]
       }
     },
+    "/api/v1/profile/account": {
+      "delete": {
+        "operationId": "delete_account_api_v1_profile_account_delete",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Delete Account Api V1 Profile Account Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Xóa tài khoản và toàn bộ dữ liệu cá nhân (F17)",
+        "tags": [
+          "Profile"
+        ]
+      }
+    },
+    "/api/v1/profile/export": {
+      "get": {
+        "operationId": "export_profile_data_api_v1_profile_export_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Export Profile Data Api V1 Profile Export Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Xuất toàn bộ dữ liệu học tập cá nhân (F17)",
+        "tags": [
+          "Profile"
+        ]
+      }
+    },
     "/api/v1/profile/survey": {
       "post": {
         "operationId": "save_survey_api_v1_profile_survey_post",

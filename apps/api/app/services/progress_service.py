@@ -5,9 +5,10 @@ from __future__ import annotations
 from collections import defaultdict
 from datetime import UTC, date, datetime, timedelta
 
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
-from app.db.learning_models import UserProfile, UserStreak
+from app.db.learning_models import ErrorReport, UserProfile, UserStreak
 from app.db.models import User
 from app.repositories.learning_repo import LearningRepository
 from app.schemas.learning import (
@@ -118,6 +119,86 @@ class ProgressService:
         user.onboarding_completed = True
         self.db.commit()
         return self._to_profile_payload(user, profile)
+
+    def export_user_data(self, user: User, *, attempt_limit: int = 1000) -> dict[str, object]:
+        """Export learner-owned profile, streak, SRS, notebook, and attempts scoped to user.id."""
+        profile = self.get_profile(user).model_dump(by_alias=True)
+        streak = self.get_streak_state(user).model_dump(by_alias=True)
+        notebook = self.repo.list_notebook_words(user.id)
+        srs_cards = self.repo.list_due_srs_cards(
+            user.id, datetime.now(UTC) + timedelta(days=36500), limit=5000
+        )
+        attempts = self.repo.list_user_attempts(user.id, limit=attempt_limit)
+        return {
+            "exportedAt": datetime.now(UTC).isoformat(),
+            "user": {
+                "id": user.id,
+                "email": user.email,
+                "displayName": user.display_name,
+                "role": user.role,
+                "onboardingCompleted": user.onboarding_completed,
+                "createdAt": user.created_at.isoformat(),
+            },
+            "profile": profile,
+            "streak": streak,
+            "notebookWords": [
+                {
+                    "id": w.id,
+                    "word": w.word,
+                    "reading": w.reading,
+                    "hanViet": w.han_viet,
+                    "meaning": w.meaning,
+                    "level": w.level,
+                    "notes": w.notes,
+                    "isKnown": w.is_known,
+                    "needsAttention": w.needs_attention,
+                    "createdAt": w.created_at.isoformat(),
+                }
+                for w in notebook
+            ],
+            "srsCards": [
+                {
+                    "id": c.id,
+                    "cardKey": c.card_key,
+                    "itemType": c.item_type,
+                    "level": c.level,
+                    "prompt": c.prompt,
+                    "reading": c.reading,
+                    "meaning": c.meaning,
+                    "ease": c.ease,
+                    "intervalDays": c.interval_days,
+                    "repetitions": c.repetitions,
+                    "lapses": c.lapses,
+                    "state": c.state,
+                    "dueAt": c.due_at.isoformat(),
+                }
+                for c in srs_cards
+            ],
+            "attempts": [
+                {
+                    "id": a.id,
+                    "questionId": a.question_id,
+                    "skill": a.skill,
+                    "level": a.level,
+                    "isCorrect": a.is_correct,
+                    "timeSpentMs": a.time_spent_ms,
+                    "createdAt": a.created_at.isoformat(),
+                }
+                for a in attempts
+            ],
+        }
+
+    def delete_user_account(self, user: User) -> None:
+        """Delete user account + cascaded learner tables while anonymizing error reports."""
+        self.db.execute(
+            update(ErrorReport)
+            .where(ErrorReport.user_id == user.id)
+            .values(user_id=None)
+        )
+        db_user = self.db.scalar(select(User).where(User.id == user.id))
+        if db_user is not None:
+            self.db.delete(db_user)
+        self.db.commit()
 
     @staticmethod
     def _to_profile_payload(user: User, profile: UserProfile) -> ProfilePayload:

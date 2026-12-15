@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response
 from sqlalchemy.orm import Session
 
 from app.controllers.learning_controller import LearningController
@@ -37,3 +37,20 @@ def save_survey(
     ctrl: LearningController = Depends(_ctrl),
 ) -> dict[str, object]:
     return ctrl.save_survey(user, body)
+
+
+@router.get("/export", summary="Xuất toàn bộ dữ liệu học tập cá nhân (F17)")
+def export_profile_data(
+    user: User = Depends(get_current_user),
+    ctrl: LearningController = Depends(_ctrl),
+) -> dict[str, object]:
+    return ctrl.export_user_data(user)
+
+
+@router.delete("/account", summary="Xóa tài khoản và toàn bộ dữ liệu cá nhân (F17)")
+def delete_account(
+    response: Response,
+    user: User = Depends(get_current_user),
+    ctrl: LearningController = Depends(_ctrl),
+) -> dict[str, object]:
+    return ctrl.delete_account(user, response)

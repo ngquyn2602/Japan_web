@@ -17,7 +17,7 @@ export async function DELETE() {
   const cookieHeader = await getApiCookieHeaderFromStore();
   try {
     const client = createServerApiClient({ cookieHeader });
-    await client.POST("/api/v1/auth/logout");
+    await client.DELETE("/api/v1/profile/account");
   } catch {
     // Best-effort revoke before clearing local cookies
   }

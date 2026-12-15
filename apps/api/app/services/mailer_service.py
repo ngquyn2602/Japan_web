@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import smtplib
 from email.message import EmailMessage
+from pathlib import Path
 
 import httpx
 
-from app.core.config import Settings
+from app.core.config import REPO_ROOT, Settings
 from app.core.errors import AppError
-from app.core.logging import get_logger
+from app.core.logging import get_logger, mask_email
 
 logger = get_logger("mailer")
 
@@ -106,7 +107,17 @@ class MailerService:
                 code="MAILER_CONFIG_ERROR",
             )
 
+        # F17: Never log raw OTP codes or unmasked email addresses in logs.
         logger.info(
             "dev_otp_dispatched",
-            extra={"extra_fields": {"email": email, "otp": code}},
+            extra={
+                "extra_fields": {
+                    "provider": "console",
+                    "recipient": mask_email(email),
+                }
+            },
         )
+        if self.settings.app_env.strip().lower() == "development":
+            hint_path = Path(REPO_ROOT) / "apps" / "api" / ".data" / "dev_otp_hint.txt"
+            hint_path.parent.mkdir(parents=True, exist_ok=True)
+            hint_path.write_text(f"{email}: {code}\n", encoding="utf-8")

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from fastapi import Response
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
@@ -58,6 +59,16 @@ class LearningController:
 
     def save_survey(self, user: User, body: SurveyRequest) -> dict[str, object]:
         return ok_response(self.progress.save_survey(user, body).model_dump(by_alias=True))
+
+    def export_user_data(self, user: User) -> dict[str, object]:
+        return ok_response(self.progress.export_user_data(user))
+
+    def delete_account(self, user: User, response: Response) -> dict[str, object]:
+        self.progress.delete_user_account(user)
+        response.delete_cookie("kotoba_api_access", path="/")
+        response.delete_cookie(self.settings.session_cookie_name, path="/")
+        response.delete_cookie("kotoba_session", path="/")
+        return ok_response({"deleted": True})
 
     # --- Progress, Streaks, Weak Areas ---
     def record_attempt(

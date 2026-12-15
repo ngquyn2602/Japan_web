@@ -1,4 +1,4 @@
-"""Structured JSON logging with per-request correlation IDs."""
+"""Structured JSON logging with per-request correlation IDs and PII/OTP scrubbing."""
 
 from __future__ import annotations
 
@@ -9,6 +9,42 @@ from datetime import UTC, datetime
 from typing import Any
 
 request_id_ctx: ContextVar[str] = ContextVar("request_id", default="system")
+
+SENSITIVE_KEY_TOKENS = (
+    "otp",
+    "token",
+    "secret",
+    "password",
+    "passwd",
+    "authorization",
+    "cookie",
+    "api_key",
+    "apikey",
+)
+
+
+def mask_email(value: str) -> str:
+    if "@" not in value:
+        return value
+    local, domain = value.split("@", 1)
+    prefix = local[:1] if local else "*"
+    return f"{prefix}***@{domain}"
+
+
+def scrub_log_fields(fields: dict[str, Any]) -> dict[str, Any]:
+    """Redact credentials/OTP values and mask email PII before emitting JSON logs."""
+    cleaned: dict[str, Any] = {}
+    for key, val in fields.items():
+        lowered = key.lower()
+        if any(tok in lowered for tok in SENSITIVE_KEY_TOKENS):
+            cleaned[key] = "[REDACTED]"
+        elif "email" in lowered and isinstance(val, str):
+            cleaned[key] = mask_email(val)
+        elif isinstance(val, dict):
+            cleaned[key] = scrub_log_fields(val)
+        else:
+            cleaned[key] = val
+    return cleaned
 
 
 class JsonLogFormatter(logging.Formatter):
@@ -24,7 +60,7 @@ class JsonLogFormatter(logging.Formatter):
         }
         extra = getattr(record, "extra_fields", None)
         if isinstance(extra, dict):
-            payload.update(extra)
+            payload.update(scrub_log_fields(extra))
         if record.exc_info:
             payload["exception"] = self.formatException(record.exc_info)
         return json.dumps(payload, ensure_ascii=False)
