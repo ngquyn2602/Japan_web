@@ -268,6 +268,14 @@ class StreakService:
         ):
             streak.freezes = min(thresholds.max_freezes, streak.freezes + 1)
 
+        from app.services.pon_service import PonService
+
+        newly_unlocked_items = PonService.sync_streak_unlocks(
+            self.db, user_id=streak.user_id, streak_days=streak.longest_streak
+        )
+        if newly_unlocked_items:
+            return newly_unlocked_items
+
         prev_accessories = set(compute_unlocked_accessories(previous_longest))
         now_accessories = list(compute_unlocked_accessories(streak.longest_streak))
         return [slug for slug in now_accessories if slug not in prev_accessories]

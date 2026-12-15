@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/v1/activity/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ghi nhận sự kiện học tập idempotent theo clientEventId và tính chuỗi (F1) */
+        post: operations["record_activity_event_api_v1_activity_events_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ai/explain-answer": {
         parameters: {
             query?: never;
@@ -397,6 +414,40 @@ export interface paths {
         patch: operations["update_notebook_word_api_v1_notebook__word_id__patch"];
         trace?: never;
     };
+    "/api/v1/pon": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Trạng thái hiện tại của Pon và danh sách phụ kiện theo slot (F2) */
+        get: operations["get_pon_api_v1_pon_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pon/equip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mặc hoặc tháo phụ kiện cho Pon ở vị trí đầu/mắt/cổ/tai (F2) */
+        post: operations["equip_pon_item_api_v1_pon_equip_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/profile": {
         parameters: {
             query?: never;
@@ -463,6 +514,23 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profile/timezone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Cập nhật múi giờ học tập không làm mất chuỗi (F1) */
+        patch: operations["update_timezone_api_v1_profile_timezone_patch"];
         trace?: never;
     };
     "/api/v1/progress/attempts": {
@@ -602,6 +670,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/srs/limits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Cập nhật giới hạn thẻ mới / thẻ ôn mỗi ngày (F3) */
+        patch: operations["update_srs_limits_api_v1_srs_limits_patch"];
+        trace?: never;
+    };
+    "/api/v1/srs/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Hàng đợi ôn tập SRS hôm nay: thẻ đến hạn trước, thẻ mới sau (F3) */
+        get: operations["get_srs_queue_api_v1_srs_queue_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/srs/review": {
         parameters: {
             query?: never;
@@ -613,6 +715,92 @@ export interface paths {
         put?: never;
         /** Chấm thẻ SRS theo thuật toán SM-2 */
         post: operations["review_card_api_v1_srs_review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/srs/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Gửi theo lô kết quả ôn SRS (idempotent theo clientEventId, tự tích hợp F1) (F3) */
+        post: operations["submit_srs_reviews_api_v1_srs_reviews_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/srs/reviews/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hoàn tác lượt chấm SRS gần nhất (F3) */
+        post: operations["undo_last_review_api_v1_srs_reviews_undo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/streak": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Trạng thái chuỗi ngày, thẻ đóng băng và hoạt động hôm nay (F1) */
+        get: operations["get_streak_api_v1_streak_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vocab": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Danh sách từ vựng cá nhân kèm bộ lọc tag, level, q, state (F3) */
+        get: operations["list_vocab_api_v1_vocab_get"];
+        put?: never;
+        /** Thêm từ vựng vào sổ từ cá nhân và hàng đợi SRS (F3) */
+        post: operations["create_vocab_api_v1_vocab_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vocab/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import danh sách từ vựng hàng loạt từ CSV hoặc Anki TSV (F3) */
+        post: operations["import_vocab_api_v1_vocab_import_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -640,6 +828,49 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * ActivityEventRequest
+         * @description Client activity payload; explicitly forbids client-supplied streak/XP/accessories.
+         */
+        ActivityEventRequest: {
+            /** Clienteventid */
+            clientEventId: string;
+            /**
+             * Count
+             * @default 1
+             */
+            count: number;
+            /**
+             * Durationseconds
+             * @default 0
+             */
+            durationSeconds: number;
+            /**
+             * Eventtype
+             * @enum {string}
+             */
+            eventType: "card_review" | "lesson_complete" | "article_read" | "word_save" | "manual_checkin";
+            /** Occurredat */
+            occurredAt?: string | null;
+            /** Targetid */
+            targetId?: string | null;
+        };
+        /** ActivityEventResultPayload */
+        ActivityEventResultPayload: {
+            /** Clienteventid */
+            clientEventId: string;
+            /** Deduplicated */
+            deduplicated: boolean;
+            /** Eventid */
+            eventId: string;
+            /** Eventtype */
+            eventType: string;
+            /** Newlyunlocked */
+            newlyUnlocked: string[];
+            streak: components["schemas"]["StreakSummaryPayload"];
+            /** Xpawarded */
+            xpAwarded: number;
+        };
         /** AiExplainAnswerRequest */
         AiExplainAnswerRequest: {
             /** Correctanswer */
@@ -672,6 +903,16 @@ export interface components {
             /** Topic */
             topic: string;
         };
+        /** ApiResponse[ActivityEventResultPayload] */
+        ApiResponse_ActivityEventResultPayload_: {
+            data: components["schemas"]["ActivityEventResultPayload"];
+            meta?: components["schemas"]["ResponseMeta"];
+            /**
+             * Ok
+             * @default true
+             */
+            ok: boolean;
+        };
         /** ApiResponse[AuthSessionPayload] */
         ApiResponse_AuthSessionPayload_: {
             data: components["schemas"]["AuthSessionPayload"];
@@ -692,6 +933,26 @@ export interface components {
              */
             ok: boolean;
         };
+        /** ApiResponse[PonStatePayload] */
+        ApiResponse_PonStatePayload_: {
+            data: components["schemas"]["PonStatePayload"];
+            meta?: components["schemas"]["ResponseMeta"];
+            /**
+             * Ok
+             * @default true
+             */
+            ok: boolean;
+        };
+        /** ApiResponse[ReviewBatchResultPayload] */
+        ApiResponse_ReviewBatchResultPayload_: {
+            data: components["schemas"]["ReviewBatchResultPayload"];
+            meta?: components["schemas"]["ResponseMeta"];
+            /**
+             * Ok
+             * @default true
+             */
+            ok: boolean;
+        };
         /** ApiResponse[SendOtpPayload] */
         ApiResponse_SendOtpPayload_: {
             data: components["schemas"]["SendOtpPayload"];
@@ -702,9 +963,70 @@ export interface components {
              */
             ok: boolean;
         };
+        /** ApiResponse[SrsLimitsPayload] */
+        ApiResponse_SrsLimitsPayload_: {
+            data: components["schemas"]["SrsLimitsPayload"];
+            meta?: components["schemas"]["ResponseMeta"];
+            /**
+             * Ok
+             * @default true
+             */
+            ok: boolean;
+        };
+        /** ApiResponse[SrsQueuePayload] */
+        ApiResponse_SrsQueuePayload_: {
+            data: components["schemas"]["SrsQueuePayload"];
+            meta?: components["schemas"]["ResponseMeta"];
+            /**
+             * Ok
+             * @default true
+             */
+            ok: boolean;
+        };
+        /** ApiResponse[StreakSummaryPayload] */
+        ApiResponse_StreakSummaryPayload_: {
+            data: components["schemas"]["StreakSummaryPayload"];
+            meta?: components["schemas"]["ResponseMeta"];
+            /**
+             * Ok
+             * @default true
+             */
+            ok: boolean;
+        };
         /** ApiResponse[UserPublic] */
         ApiResponse_UserPublic_: {
             data: components["schemas"]["UserPublic"];
+            meta?: components["schemas"]["ResponseMeta"];
+            /**
+             * Ok
+             * @default true
+             */
+            ok: boolean;
+        };
+        /** ApiResponse[VocabEntryPayload] */
+        ApiResponse_VocabEntryPayload_: {
+            data: components["schemas"]["VocabEntryPayload"];
+            meta?: components["schemas"]["ResponseMeta"];
+            /**
+             * Ok
+             * @default true
+             */
+            ok: boolean;
+        };
+        /** ApiResponse[VocabImportResultPayload] */
+        ApiResponse_VocabImportResultPayload_: {
+            data: components["schemas"]["VocabImportResultPayload"];
+            meta?: components["schemas"]["ResponseMeta"];
+            /**
+             * Ok
+             * @default true
+             */
+            ok: boolean;
+        };
+        /** ApiResponse[list[VocabEntryPayload]] */
+        ApiResponse_list_VocabEntryPayload__: {
+            /** Data */
+            data: components["schemas"]["VocabEntryPayload"][];
             meta?: components["schemas"]["ResponseMeta"];
             /**
              * Ok
@@ -754,6 +1076,28 @@ export interface components {
              */
             tokenType: string;
             user: components["schemas"]["UserPublic"];
+        };
+        /** DailyActivityPayload */
+        DailyActivityPayload: {
+            /** Articlesread */
+            articlesRead: number;
+            /** Cards */
+            cards: number;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Goalmet */
+            goalMet: boolean;
+            /** Lessons */
+            lessons: number;
+            /** Minutes */
+            minutes: number;
+            /** Wordssaved */
+            wordsSaved: number;
+            /** Xp */
+            xp: number;
         };
         /** ErrorReportCreateRequest */
         ErrorReportCreateRequest: {
@@ -871,6 +1215,80 @@ export interface components {
             /** Notes */
             notes?: string | null;
         };
+        /** PonDialogPayload */
+        PonDialogPayload: {
+            /** Ja */
+            ja: string;
+            /** Vi */
+            vi: string;
+        };
+        /** PonEquipRequest */
+        PonEquipRequest: {
+            /** Itemid */
+            itemId?: string | null;
+            /**
+             * Slot
+             * @enum {string}
+             */
+            slot: "head" | "eyes" | "neck" | "ear";
+        };
+        /** PonItemPayload */
+        PonItemPayload: {
+            /** Asseturl */
+            assetUrl: string;
+            /** Equipped */
+            equipped: boolean;
+            /** Id */
+            id: string;
+            /** Namevi */
+            nameVi: string;
+            /** Rarity */
+            rarity: string;
+            /**
+             * Slot
+             * @enum {string}
+             */
+            slot: "head" | "eyes" | "neck" | "ear";
+            /** Slug */
+            slug: string;
+            /** Unlockrequirementvi */
+            unlockRequirementVi: string;
+            /** Unlocktype */
+            unlockType: string;
+            /** Unlockvalue */
+            unlockValue: number;
+            /** Unlocked */
+            unlocked: boolean;
+            /** Unlockedat */
+            unlockedAt: string | null;
+        };
+        /** PonStatePayload */
+        PonStatePayload: {
+            /** Checkedintoday */
+            checkedInToday: boolean;
+            dialog: components["schemas"]["PonDialogPayload"];
+            /** Equippedbyslot */
+            equippedBySlot: {
+                [key: string]: components["schemas"]["PonItemPayload"] | null;
+            };
+            /** Freezes */
+            freezes: number;
+            /** Items */
+            items: components["schemas"]["PonItemPayload"][];
+            /**
+             * Ponmood
+             * @enum {string}
+             */
+            ponMood: "idle" | "happy" | "cheer" | "sleepy" | "miss";
+            /** Streakcurrent */
+            streakCurrent: number;
+            /** Streaklongest */
+            streakLongest: number;
+            /** Totalcount */
+            totalCount: number;
+            /** Unlockedcount */
+            unlockedCount: number;
+        };
         /** QuizAnswerRequest */
         QuizAnswerRequest: {
             /** Answerindex */
@@ -883,6 +1301,51 @@ export interface components {
             /** Timestamp */
             timestamp?: string;
         };
+        /** ReviewBatchItemRequest */
+        ReviewBatchItemRequest: {
+            /** Clienteventid */
+            clientEventId: string;
+            /**
+             * Durationms
+             * @default 3000
+             */
+            durationMs: number;
+            /**
+             * Grade
+             * @enum {string}
+             */
+            grade: "again" | "hard" | "good" | "easy";
+            /**
+             * Mode
+             * @default flashcard
+             * @enum {string}
+             */
+            mode: "flashcard" | "type_reading" | "mcq_4" | "listening_mcq";
+            /** Reviewedat */
+            reviewedAt?: string | null;
+            /** Uservocabid */
+            userVocabId: string;
+        };
+        /** ReviewBatchRequest */
+        ReviewBatchRequest: {
+            /**
+             * Insession
+             * @default true
+             */
+            inSession: boolean;
+            /** Items */
+            items: components["schemas"]["ReviewBatchItemRequest"][];
+        };
+        /** ReviewBatchResultPayload */
+        ReviewBatchResultPayload: {
+            /** Deduplicatedcount */
+            deduplicatedCount: number;
+            /** Processed */
+            processed: number;
+            /** Results */
+            results: components["schemas"]["ReviewItemResultPayload"][];
+            streak: components["schemas"]["StreakSummaryPayload"];
+        };
         /** ReviewDecisionRequest */
         ReviewDecisionRequest: {
             /** Comment */
@@ -892,6 +1355,34 @@ export interface components {
              * @enum {string}
              */
             decision: "approve" | "reject";
+        };
+        /** ReviewItemResultPayload */
+        ReviewItemResultPayload: {
+            /** Clienteventid */
+            clientEventId: string;
+            /** Deduplicated */
+            deduplicated: boolean;
+            /**
+             * Dueat
+             * Format: date-time
+             */
+            dueAt: string;
+            /** Ease */
+            ease: number;
+            /** Grade */
+            grade: string;
+            /** Intervaldays */
+            intervalDays: number;
+            /** Isleech */
+            isLeech: boolean;
+            /** Lapses */
+            lapses: number;
+            /** Reps */
+            reps: number;
+            /** State */
+            state: string;
+            /** Uservocabid */
+            userVocabId: string;
         };
         /** SendOtpPayload */
         SendOtpPayload: {
@@ -931,6 +1422,36 @@ export interface components {
              */
             reading: string;
         };
+        /** SrsLimitsPayload */
+        SrsLimitsPayload: {
+            /** Newdonetoday */
+            newDoneToday: number;
+            /** Newlimit */
+            newLimit: number;
+            /** Reviewdonetoday */
+            reviewDoneToday: number;
+            /** Reviewlimit */
+            reviewLimit: number;
+        };
+        /** SrsLimitsUpdateRequest */
+        SrsLimitsUpdateRequest: {
+            /** Dailynewlimit */
+            dailyNewLimit: number;
+            /** Dailyreviewlimit */
+            dailyReviewLimit: number;
+        };
+        /** SrsQueuePayload */
+        SrsQueuePayload: {
+            /** Duecount */
+            dueCount: number;
+            limits: components["schemas"]["SrsLimitsPayload"];
+            /** Newcount */
+            newCount: number;
+            /** Queue */
+            queue: components["schemas"]["VocabEntryPayload"][];
+            /** Reviewmodes */
+            reviewModes: string[];
+        };
         /** SrsReviewRequest */
         SrsReviewRequest: {
             /** Cardid */
@@ -940,6 +1461,48 @@ export interface components {
              * @default good
              */
             rating: ("again" | "hard" | "good" | "easy") | number;
+        };
+        /** StreakSummaryPayload */
+        StreakSummaryPayload: {
+            /** Checkedintoday */
+            checkedInToday: boolean;
+            /** Current */
+            current: number;
+            /** Freezeprotected */
+            freezeProtected: boolean;
+            /** Freezes */
+            freezes: number;
+            /** Lastactivedate */
+            lastActiveDate: string | null;
+            /** Longest */
+            longest: number;
+            /** Manualcheckinavailable */
+            manualCheckinAvailable: boolean;
+            /** Ponstate */
+            ponState: string;
+            thresholds: components["schemas"]["StreakThresholdsPayload"];
+            /** Timezone */
+            timezone: string;
+            todayActivity: components["schemas"]["DailyActivityPayload"];
+            /** Unlockedaccessories */
+            unlockedAccessories: string[];
+            /** Xp */
+            xp: number;
+        };
+        /** StreakThresholdsPayload */
+        StreakThresholdsPayload: {
+            /** Freezeintervaldays */
+            freezeIntervalDays: number;
+            /** Maxfreezes */
+            maxFreezes: number;
+            /** Minarticlesread */
+            minArticlesRead: number;
+            /** Mincards */
+            minCards: number;
+            /** Minlessons */
+            minLessons: number;
+            /** Minwordssavedforread */
+            minWordsSavedForRead: number;
         };
         /** SurveyRequest */
         SurveyRequest: {
@@ -955,6 +1518,11 @@ export interface components {
              * @enum {string}
              */
             level: "Mới bắt đầu" | "N5" | "N4" | "N3" | "N2" | "N1";
+        };
+        /** TimezoneUpdateRequest */
+        TimezoneUpdateRequest: {
+            /** Timezone */
+            timezone: string;
         };
         /** UserPublic */
         UserPublic: {
@@ -999,6 +1567,144 @@ export interface components {
             /** Email */
             email: string;
         };
+        /** VocabCreateRequest */
+        VocabCreateRequest: {
+            /** Audiourl */
+            audioUrl?: string | null;
+            /**
+             * Exampleja
+             * @default
+             */
+            exampleJa: string;
+            /**
+             * Examplevi
+             * @default
+             */
+            exampleVi: string;
+            /** Hanviet */
+            hanViet?: string | null;
+            /**
+             * Level
+             * @default N5
+             * @enum {string}
+             */
+            level: "N5" | "N4" | "N3" | "N2" | "N1";
+            /** Meaningvi */
+            meaningVi: string;
+            /**
+             * Mnemonicvi
+             * @default
+             */
+            mnemonicVi: string;
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            /**
+             * Partofspeech
+             * @default noun
+             */
+            partOfSpeech: string;
+            /**
+             * Reading
+             * @default
+             */
+            reading: string;
+            /**
+             * Source
+             * @default manual
+             */
+            source: string;
+            /** Tags */
+            tags?: string[];
+            /** Word */
+            word: string;
+        };
+        /** VocabEntryPayload */
+        VocabEntryPayload: {
+            /** Audiourl */
+            audioUrl: string | null;
+            /** Choices */
+            choices?: string[];
+            /**
+             * Dueat
+             * Format: date-time
+             */
+            dueAt: string;
+            /** Ease */
+            ease: number;
+            /** Exampleja */
+            exampleJa: string;
+            /** Examplevi */
+            exampleVi: string;
+            /** Hanviet */
+            hanViet: string | null;
+            /** Id */
+            id: string;
+            /** Intervaldays */
+            intervalDays: number;
+            /** Isleech */
+            isLeech: boolean;
+            /** Jlptlevel */
+            jlptLevel: string;
+            /** Lapses */
+            lapses: number;
+            /** Lastreviewedat */
+            lastReviewedAt: string | null;
+            /** Leechhint */
+            leechHint: string | null;
+            /** Meaningvi */
+            meaningVi: string;
+            /** Mnemonicvi */
+            mnemonicVi: string;
+            /** Notes */
+            notes: string;
+            /** Partofspeech */
+            partOfSpeech: string;
+            /** Reading */
+            reading: string;
+            /** Reps */
+            reps: number;
+            /** Source */
+            source: string;
+            /** State */
+            state: string;
+            /** Tags */
+            tags: string[];
+            /** Vocabid */
+            vocabId: string;
+            /** Word */
+            word: string;
+        };
+        /** VocabImportRequest */
+        VocabImportRequest: {
+            /** Content */
+            content: string;
+            /**
+             * Defaultlevel
+             * @default N5
+             * @enum {string}
+             */
+            defaultLevel: "N5" | "N4" | "N3" | "N2" | "N1";
+            /** Defaulttags */
+            defaultTags?: string[];
+            /**
+             * Format
+             * @default auto
+             * @enum {string}
+             */
+            format: "auto" | "csv" | "anki";
+        };
+        /** VocabImportResultPayload */
+        VocabImportResultPayload: {
+            /** Importedcount */
+            importedCount: number;
+            /** Items */
+            items: components["schemas"]["VocabEntryPayload"][];
+            /** Skippedcount */
+            skippedCount: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -1008,6 +1714,39 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    record_activity_event_api_v1_activity_events_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActivityEventRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ActivityEventResultPayload_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     explain_answer_api_v1_ai_explain_answer_post: {
         parameters: {
             query?: never;
@@ -1781,6 +2520,59 @@ export interface operations {
             };
         };
     };
+    get_pon_api_v1_pon_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PonStatePayload_"];
+                };
+            };
+        };
+    };
+    equip_pon_item_api_v1_pon_equip_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PonEquipRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PonStatePayload_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_profile_api_v1_profile_get: {
         parameters: {
             query?: never;
@@ -1857,6 +2649,41 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["SurveyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_timezone_api_v1_profile_timezone_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimezoneUpdateRequest"];
             };
         };
         responses: {
@@ -2156,6 +2983,71 @@ export interface operations {
             };
         };
     };
+    update_srs_limits_api_v1_srs_limits_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SrsLimitsUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_SrsLimitsPayload_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_srs_queue_api_v1_srs_queue_get: {
+        parameters: {
+            query?: {
+                new_limit?: number | null;
+                review_limit?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_SrsQueuePayload_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     review_card_api_v1_srs_review_post: {
         parameters: {
             query?: never;
@@ -2178,6 +3070,179 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_srs_reviews_api_v1_srs_reviews_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewBatchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ReviewBatchResultPayload_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    undo_last_review_api_v1_srs_reviews_undo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_VocabEntryPayload_"];
+                };
+            };
+        };
+    };
+    get_streak_api_v1_streak_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_StreakSummaryPayload_"];
+                };
+            };
+        };
+    };
+    list_vocab_api_v1_vocab_get: {
+        parameters: {
+            query?: {
+                tag?: string | null;
+                level?: string | null;
+                q?: string | null;
+                state?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_list_VocabEntryPayload__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_vocab_api_v1_vocab_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VocabCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_VocabEntryPayload_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_vocab_api_v1_vocab_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VocabImportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_VocabImportResultPayload_"];
                 };
             };
             /** @description Validation Error */

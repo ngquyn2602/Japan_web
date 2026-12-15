@@ -1,6 +1,118 @@
 {
   "components": {
     "schemas": {
+      "ActivityEventRequest": {
+        "additionalProperties": false,
+        "description": "Client activity payload; explicitly forbids client-supplied streak/XP/accessories.",
+        "properties": {
+          "clientEventId": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Clienteventid",
+            "type": "string"
+          },
+          "count": {
+            "default": 1,
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "title": "Count",
+            "type": "integer"
+          },
+          "durationSeconds": {
+            "default": 0,
+            "maximum": 14400.0,
+            "minimum": 0.0,
+            "title": "Durationseconds",
+            "type": "integer"
+          },
+          "eventType": {
+            "enum": [
+              "card_review",
+              "lesson_complete",
+              "article_read",
+              "word_save",
+              "manual_checkin"
+            ],
+            "title": "Eventtype",
+            "type": "string"
+          },
+          "occurredAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occurredat"
+          },
+          "targetId": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Targetid"
+          }
+        },
+        "required": [
+          "clientEventId",
+          "eventType"
+        ],
+        "title": "ActivityEventRequest",
+        "type": "object"
+      },
+      "ActivityEventResultPayload": {
+        "properties": {
+          "clientEventId": {
+            "title": "Clienteventid",
+            "type": "string"
+          },
+          "deduplicated": {
+            "title": "Deduplicated",
+            "type": "boolean"
+          },
+          "eventId": {
+            "title": "Eventid",
+            "type": "string"
+          },
+          "eventType": {
+            "title": "Eventtype",
+            "type": "string"
+          },
+          "newlyUnlocked": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Newlyunlocked",
+            "type": "array"
+          },
+          "streak": {
+            "$ref": "#/components/schemas/StreakSummaryPayload"
+          },
+          "xpAwarded": {
+            "title": "Xpawarded",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "eventId",
+          "clientEventId",
+          "eventType",
+          "deduplicated",
+          "xpAwarded",
+          "newlyUnlocked",
+          "streak"
+        ],
+        "title": "ActivityEventResultPayload",
+        "type": "object"
+      },
       "AiExplainAnswerRequest": {
         "properties": {
           "correctAnswer": {
@@ -81,6 +193,26 @@
         "title": "AiQuestionDraftRequest",
         "type": "object"
       },
+      "ApiResponse_ActivityEventResultPayload_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ActivityEventResultPayload"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          },
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[ActivityEventResultPayload]",
+        "type": "object"
+      },
       "ApiResponse_AuthSessionPayload_": {
         "properties": {
           "data": {
@@ -121,6 +253,46 @@
         "title": "ApiResponse[LogoutPayload]",
         "type": "object"
       },
+      "ApiResponse_PonStatePayload_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PonStatePayload"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          },
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[PonStatePayload]",
+        "type": "object"
+      },
+      "ApiResponse_ReviewBatchResultPayload_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ReviewBatchResultPayload"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          },
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[ReviewBatchResultPayload]",
+        "type": "object"
+      },
       "ApiResponse_SendOtpPayload_": {
         "properties": {
           "data": {
@@ -141,6 +313,66 @@
         "title": "ApiResponse[SendOtpPayload]",
         "type": "object"
       },
+      "ApiResponse_SrsLimitsPayload_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SrsLimitsPayload"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          },
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[SrsLimitsPayload]",
+        "type": "object"
+      },
+      "ApiResponse_SrsQueuePayload_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SrsQueuePayload"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          },
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[SrsQueuePayload]",
+        "type": "object"
+      },
+      "ApiResponse_StreakSummaryPayload_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/StreakSummaryPayload"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          },
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[StreakSummaryPayload]",
+        "type": "object"
+      },
       "ApiResponse_UserPublic_": {
         "properties": {
           "data": {
@@ -159,6 +391,70 @@
           "data"
         ],
         "title": "ApiResponse[UserPublic]",
+        "type": "object"
+      },
+      "ApiResponse_VocabEntryPayload_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/VocabEntryPayload"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          },
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[VocabEntryPayload]",
+        "type": "object"
+      },
+      "ApiResponse_VocabImportResultPayload_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/VocabImportResultPayload"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          },
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[VocabImportResultPayload]",
+        "type": "object"
+      },
+      "ApiResponse_list_VocabEntryPayload__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/VocabEntryPayload"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          },
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[list[VocabEntryPayload]]",
         "type": "object"
       },
       "AttemptCreateRequest": {
@@ -275,6 +571,55 @@
           "user"
         ],
         "title": "AuthSessionPayload",
+        "type": "object"
+      },
+      "DailyActivityPayload": {
+        "properties": {
+          "articlesRead": {
+            "title": "Articlesread",
+            "type": "integer"
+          },
+          "cards": {
+            "title": "Cards",
+            "type": "integer"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "goalMet": {
+            "title": "Goalmet",
+            "type": "boolean"
+          },
+          "lessons": {
+            "title": "Lessons",
+            "type": "integer"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "wordsSaved": {
+            "title": "Wordssaved",
+            "type": "integer"
+          },
+          "xp": {
+            "title": "Xp",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "date",
+          "xp",
+          "cards",
+          "lessons",
+          "articlesRead",
+          "wordsSaved",
+          "minutes",
+          "goalMet"
+        ],
+        "title": "DailyActivityPayload",
         "type": "object"
       },
       "ErrorReportCreateRequest": {
@@ -579,6 +924,223 @@
         "title": "NotebookWordPatchRequest",
         "type": "object"
       },
+      "PonDialogPayload": {
+        "properties": {
+          "ja": {
+            "title": "Ja",
+            "type": "string"
+          },
+          "vi": {
+            "title": "Vi",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ja",
+          "vi"
+        ],
+        "title": "PonDialogPayload",
+        "type": "object"
+      },
+      "PonEquipRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "itemId": {
+            "anyOf": [
+              {
+                "maxLength": 36,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Itemid"
+          },
+          "slot": {
+            "enum": [
+              "head",
+              "eyes",
+              "neck",
+              "ear"
+            ],
+            "title": "Slot",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slot"
+        ],
+        "title": "PonEquipRequest",
+        "type": "object"
+      },
+      "PonItemPayload": {
+        "properties": {
+          "assetUrl": {
+            "title": "Asseturl",
+            "type": "string"
+          },
+          "equipped": {
+            "title": "Equipped",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "nameVi": {
+            "title": "Namevi",
+            "type": "string"
+          },
+          "rarity": {
+            "title": "Rarity",
+            "type": "string"
+          },
+          "slot": {
+            "enum": [
+              "head",
+              "eyes",
+              "neck",
+              "ear"
+            ],
+            "title": "Slot",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "unlockRequirementVi": {
+            "title": "Unlockrequirementvi",
+            "type": "string"
+          },
+          "unlockType": {
+            "title": "Unlocktype",
+            "type": "string"
+          },
+          "unlockValue": {
+            "title": "Unlockvalue",
+            "type": "integer"
+          },
+          "unlocked": {
+            "title": "Unlocked",
+            "type": "boolean"
+          },
+          "unlockedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unlockedat"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "slot",
+          "nameVi",
+          "unlockType",
+          "unlockValue",
+          "unlockRequirementVi",
+          "assetUrl",
+          "rarity",
+          "unlocked",
+          "unlockedAt",
+          "equipped"
+        ],
+        "title": "PonItemPayload",
+        "type": "object"
+      },
+      "PonStatePayload": {
+        "properties": {
+          "checkedInToday": {
+            "title": "Checkedintoday",
+            "type": "boolean"
+          },
+          "dialog": {
+            "$ref": "#/components/schemas/PonDialogPayload"
+          },
+          "equippedBySlot": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/PonItemPayload"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "propertyNames": {
+              "enum": [
+                "head",
+                "eyes",
+                "neck",
+                "ear"
+              ]
+            },
+            "title": "Equippedbyslot",
+            "type": "object"
+          },
+          "freezes": {
+            "title": "Freezes",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PonItemPayload"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "ponMood": {
+            "enum": [
+              "idle",
+              "happy",
+              "cheer",
+              "sleepy",
+              "miss"
+            ],
+            "title": "Ponmood",
+            "type": "string"
+          },
+          "streakCurrent": {
+            "title": "Streakcurrent",
+            "type": "integer"
+          },
+          "streakLongest": {
+            "title": "Streaklongest",
+            "type": "integer"
+          },
+          "totalCount": {
+            "title": "Totalcount",
+            "type": "integer"
+          },
+          "unlockedCount": {
+            "title": "Unlockedcount",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "streakCurrent",
+          "streakLongest",
+          "freezes",
+          "checkedInToday",
+          "ponMood",
+          "dialog",
+          "unlockedCount",
+          "totalCount",
+          "items",
+          "equippedBySlot"
+        ],
+        "title": "PonStatePayload",
+        "type": "object"
+      },
       "QuizAnswerRequest": {
         "properties": {
           "answerIndex": {
@@ -605,6 +1167,124 @@
           }
         },
         "title": "ResponseMeta",
+        "type": "object"
+      },
+      "ReviewBatchItemRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "clientEventId": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Clienteventid",
+            "type": "string"
+          },
+          "durationMs": {
+            "default": 3000,
+            "maximum": 600000.0,
+            "minimum": 0.0,
+            "title": "Durationms",
+            "type": "integer"
+          },
+          "grade": {
+            "enum": [
+              "again",
+              "hard",
+              "good",
+              "easy"
+            ],
+            "title": "Grade",
+            "type": "string"
+          },
+          "mode": {
+            "default": "flashcard",
+            "enum": [
+              "flashcard",
+              "type_reading",
+              "mcq_4",
+              "listening_mcq"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "reviewedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewedat"
+          },
+          "userVocabId": {
+            "maxLength": 36,
+            "minLength": 1,
+            "title": "Uservocabid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "userVocabId",
+          "grade",
+          "clientEventId"
+        ],
+        "title": "ReviewBatchItemRequest",
+        "type": "object"
+      },
+      "ReviewBatchRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "inSession": {
+            "default": true,
+            "title": "Insession",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewBatchItemRequest"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ReviewBatchRequest",
+        "type": "object"
+      },
+      "ReviewBatchResultPayload": {
+        "properties": {
+          "deduplicatedCount": {
+            "title": "Deduplicatedcount",
+            "type": "integer"
+          },
+          "processed": {
+            "title": "Processed",
+            "type": "integer"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewItemResultPayload"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "streak": {
+            "$ref": "#/components/schemas/StreakSummaryPayload"
+          }
+        },
+        "required": [
+          "processed",
+          "deduplicatedCount",
+          "results",
+          "streak"
+        ],
+        "title": "ReviewBatchResultPayload",
         "type": "object"
       },
       "ReviewDecisionRequest": {
@@ -634,6 +1314,70 @@
           "decision"
         ],
         "title": "ReviewDecisionRequest",
+        "type": "object"
+      },
+      "ReviewItemResultPayload": {
+        "properties": {
+          "clientEventId": {
+            "title": "Clienteventid",
+            "type": "string"
+          },
+          "deduplicated": {
+            "title": "Deduplicated",
+            "type": "boolean"
+          },
+          "dueAt": {
+            "format": "date-time",
+            "title": "Dueat",
+            "type": "string"
+          },
+          "ease": {
+            "title": "Ease",
+            "type": "number"
+          },
+          "grade": {
+            "title": "Grade",
+            "type": "string"
+          },
+          "intervalDays": {
+            "title": "Intervaldays",
+            "type": "integer"
+          },
+          "isLeech": {
+            "title": "Isleech",
+            "type": "boolean"
+          },
+          "lapses": {
+            "title": "Lapses",
+            "type": "integer"
+          },
+          "reps": {
+            "title": "Reps",
+            "type": "integer"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          },
+          "userVocabId": {
+            "title": "Uservocabid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "userVocabId",
+          "clientEventId",
+          "deduplicated",
+          "grade",
+          "ease",
+          "intervalDays",
+          "reps",
+          "lapses",
+          "state",
+          "isLeech",
+          "dueAt"
+        ],
+        "title": "ReviewItemResultPayload",
         "type": "object"
       },
       "SendOtpPayload": {
@@ -726,6 +1470,95 @@
         "title": "SrsCardCreateRequest",
         "type": "object"
       },
+      "SrsLimitsPayload": {
+        "properties": {
+          "newDoneToday": {
+            "title": "Newdonetoday",
+            "type": "integer"
+          },
+          "newLimit": {
+            "title": "Newlimit",
+            "type": "integer"
+          },
+          "reviewDoneToday": {
+            "title": "Reviewdonetoday",
+            "type": "integer"
+          },
+          "reviewLimit": {
+            "title": "Reviewlimit",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "newLimit",
+          "reviewLimit",
+          "newDoneToday",
+          "reviewDoneToday"
+        ],
+        "title": "SrsLimitsPayload",
+        "type": "object"
+      },
+      "SrsLimitsUpdateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "dailyNewLimit": {
+            "maximum": 200.0,
+            "minimum": 0.0,
+            "title": "Dailynewlimit",
+            "type": "integer"
+          },
+          "dailyReviewLimit": {
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "Dailyreviewlimit",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "dailyNewLimit",
+          "dailyReviewLimit"
+        ],
+        "title": "SrsLimitsUpdateRequest",
+        "type": "object"
+      },
+      "SrsQueuePayload": {
+        "properties": {
+          "dueCount": {
+            "title": "Duecount",
+            "type": "integer"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/SrsLimitsPayload"
+          },
+          "newCount": {
+            "title": "Newcount",
+            "type": "integer"
+          },
+          "queue": {
+            "items": {
+              "$ref": "#/components/schemas/VocabEntryPayload"
+            },
+            "title": "Queue",
+            "type": "array"
+          },
+          "reviewModes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reviewmodes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "queue",
+          "dueCount",
+          "newCount",
+          "limits",
+          "reviewModes"
+        ],
+        "title": "SrsQueuePayload",
+        "type": "object"
+      },
       "SrsReviewRequest": {
         "properties": {
           "cardId": {
@@ -757,6 +1590,126 @@
           "cardId"
         ],
         "title": "SrsReviewRequest",
+        "type": "object"
+      },
+      "StreakSummaryPayload": {
+        "properties": {
+          "checkedInToday": {
+            "title": "Checkedintoday",
+            "type": "boolean"
+          },
+          "current": {
+            "title": "Current",
+            "type": "integer"
+          },
+          "freezeProtected": {
+            "title": "Freezeprotected",
+            "type": "boolean"
+          },
+          "freezes": {
+            "title": "Freezes",
+            "type": "integer"
+          },
+          "lastActiveDate": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastactivedate"
+          },
+          "longest": {
+            "title": "Longest",
+            "type": "integer"
+          },
+          "manualCheckinAvailable": {
+            "title": "Manualcheckinavailable",
+            "type": "boolean"
+          },
+          "ponState": {
+            "title": "Ponstate",
+            "type": "string"
+          },
+          "thresholds": {
+            "$ref": "#/components/schemas/StreakThresholdsPayload"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          },
+          "todayActivity": {
+            "$ref": "#/components/schemas/DailyActivityPayload"
+          },
+          "unlockedAccessories": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unlockedaccessories",
+            "type": "array"
+          },
+          "xp": {
+            "title": "Xp",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "current",
+          "longest",
+          "lastActiveDate",
+          "freezes",
+          "xp",
+          "timezone",
+          "checkedInToday",
+          "freezeProtected",
+          "manualCheckinAvailable",
+          "todayActivity",
+          "thresholds",
+          "unlockedAccessories",
+          "ponState"
+        ],
+        "title": "StreakSummaryPayload",
+        "type": "object"
+      },
+      "StreakThresholdsPayload": {
+        "properties": {
+          "freezeIntervalDays": {
+            "title": "Freezeintervaldays",
+            "type": "integer"
+          },
+          "maxFreezes": {
+            "title": "Maxfreezes",
+            "type": "integer"
+          },
+          "minArticlesRead": {
+            "title": "Minarticlesread",
+            "type": "integer"
+          },
+          "minCards": {
+            "title": "Mincards",
+            "type": "integer"
+          },
+          "minLessons": {
+            "title": "Minlessons",
+            "type": "integer"
+          },
+          "minWordsSavedForRead": {
+            "title": "Minwordssavedforread",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "minCards",
+          "minLessons",
+          "minArticlesRead",
+          "minWordsSavedForRead",
+          "freezeIntervalDays",
+          "maxFreezes"
+        ],
+        "title": "StreakThresholdsPayload",
         "type": "object"
       },
       "SurveyRequest": {
@@ -795,6 +1748,22 @@
           "level"
         ],
         "title": "SurveyRequest",
+        "type": "object"
+      },
+      "TimezoneUpdateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "timezone": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Timezone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "timezone"
+        ],
+        "title": "TimezoneUpdateRequest",
         "type": "object"
       },
       "UserPublic": {
@@ -909,6 +1878,353 @@
         ],
         "title": "VerifyOtpRequest",
         "type": "object"
+      },
+      "VocabCreateRequest": {
+        "properties": {
+          "audioUrl": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audiourl"
+          },
+          "exampleJa": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Exampleja",
+            "type": "string"
+          },
+          "exampleVi": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Examplevi",
+            "type": "string"
+          },
+          "hanViet": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hanviet"
+          },
+          "level": {
+            "default": "N5",
+            "enum": [
+              "N5",
+              "N4",
+              "N3",
+              "N2",
+              "N1"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "meaningVi": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Meaningvi",
+            "type": "string"
+          },
+          "mnemonicVi": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Mnemonicvi",
+            "type": "string"
+          },
+          "notes": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Notes",
+            "type": "string"
+          },
+          "partOfSpeech": {
+            "default": "noun",
+            "maxLength": 40,
+            "title": "Partofspeech",
+            "type": "string"
+          },
+          "reading": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Reading",
+            "type": "string"
+          },
+          "source": {
+            "default": "manual",
+            "maxLength": 40,
+            "title": "Source",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Tags",
+            "type": "array"
+          },
+          "word": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Word",
+            "type": "string"
+          }
+        },
+        "required": [
+          "word",
+          "meaningVi"
+        ],
+        "title": "VocabCreateRequest",
+        "type": "object"
+      },
+      "VocabEntryPayload": {
+        "properties": {
+          "audioUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audiourl"
+          },
+          "choices": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Choices",
+            "type": "array"
+          },
+          "dueAt": {
+            "format": "date-time",
+            "title": "Dueat",
+            "type": "string"
+          },
+          "ease": {
+            "title": "Ease",
+            "type": "number"
+          },
+          "exampleJa": {
+            "title": "Exampleja",
+            "type": "string"
+          },
+          "exampleVi": {
+            "title": "Examplevi",
+            "type": "string"
+          },
+          "hanViet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hanviet"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "intervalDays": {
+            "title": "Intervaldays",
+            "type": "integer"
+          },
+          "isLeech": {
+            "title": "Isleech",
+            "type": "boolean"
+          },
+          "jlptLevel": {
+            "title": "Jlptlevel",
+            "type": "string"
+          },
+          "lapses": {
+            "title": "Lapses",
+            "type": "integer"
+          },
+          "lastReviewedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastreviewedat"
+          },
+          "leechHint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leechhint"
+          },
+          "meaningVi": {
+            "title": "Meaningvi",
+            "type": "string"
+          },
+          "mnemonicVi": {
+            "title": "Mnemonicvi",
+            "type": "string"
+          },
+          "notes": {
+            "title": "Notes",
+            "type": "string"
+          },
+          "partOfSpeech": {
+            "title": "Partofspeech",
+            "type": "string"
+          },
+          "reading": {
+            "title": "Reading",
+            "type": "string"
+          },
+          "reps": {
+            "title": "Reps",
+            "type": "integer"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "vocabId": {
+            "title": "Vocabid",
+            "type": "string"
+          },
+          "word": {
+            "title": "Word",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "vocabId",
+          "word",
+          "reading",
+          "meaningVi",
+          "hanViet",
+          "jlptLevel",
+          "partOfSpeech",
+          "exampleJa",
+          "exampleVi",
+          "audioUrl",
+          "source",
+          "tags",
+          "notes",
+          "mnemonicVi",
+          "ease",
+          "intervalDays",
+          "reps",
+          "lapses",
+          "state",
+          "isLeech",
+          "leechHint",
+          "dueAt",
+          "lastReviewedAt"
+        ],
+        "title": "VocabEntryPayload",
+        "type": "object"
+      },
+      "VocabImportRequest": {
+        "properties": {
+          "content": {
+            "maxLength": 250000,
+            "minLength": 1,
+            "title": "Content",
+            "type": "string"
+          },
+          "defaultLevel": {
+            "default": "N5",
+            "enum": [
+              "N5",
+              "N4",
+              "N3",
+              "N2",
+              "N1"
+            ],
+            "title": "Defaultlevel",
+            "type": "string"
+          },
+          "defaultTags": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Defaulttags",
+            "type": "array"
+          },
+          "format": {
+            "default": "auto",
+            "enum": [
+              "auto",
+              "csv",
+              "anki"
+            ],
+            "title": "Format",
+            "type": "string"
+          }
+        },
+        "required": [
+          "content"
+        ],
+        "title": "VocabImportRequest",
+        "type": "object"
+      },
+      "VocabImportResultPayload": {
+        "properties": {
+          "importedCount": {
+            "title": "Importedcount",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/VocabEntryPayload"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "skippedCount": {
+            "title": "Skippedcount",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "importedCount",
+          "skippedCount",
+          "items"
+        ],
+        "title": "VocabImportResultPayload",
+        "type": "object"
       }
     }
   },
@@ -919,6 +2235,47 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/activity/events": {
+      "post": {
+        "operationId": "record_activity_event_api_v1_activity_events_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActivityEventRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ActivityEventResultPayload_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ghi nhận sự kiện học tập idempotent theo clientEventId và tính chuỗi (F1)",
+        "tags": [
+          "Streaks & Activity"
+        ]
+      }
+    },
     "/api/v1/ai/explain-answer": {
       "post": {
         "operationId": "explain_answer_api_v1_ai_explain_answer_post",
@@ -2001,6 +3358,68 @@
         ]
       }
     },
+    "/api/v1/pon": {
+      "get": {
+        "operationId": "get_pon_api_v1_pon_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PonStatePayload_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Trạng thái hiện tại của Pon và danh sách phụ kiện theo slot (F2)",
+        "tags": [
+          "Pon Mascot"
+        ]
+      }
+    },
+    "/api/v1/pon/equip": {
+      "post": {
+        "operationId": "equip_pon_item_api_v1_pon_equip_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PonEquipRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PonStatePayload_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mặc hoặc tháo phụ kiện cho Pon ở vị trí đầu/mắt/cổ/tai (F2)",
+        "tags": [
+          "Pon Mascot"
+        ]
+      }
+    },
     "/api/v1/profile": {
       "get": {
         "operationId": "get_profile_api_v1_profile_get",
@@ -2108,6 +3527,49 @@
           }
         },
         "summary": "Lưu khảo sát mục tiêu và trình độ đầu vào",
+        "tags": [
+          "Profile"
+        ]
+      }
+    },
+    "/api/v1/profile/timezone": {
+      "patch": {
+        "operationId": "update_timezone_api_v1_profile_timezone_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TimezoneUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Update Timezone Api V1 Profile Timezone Patch",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cập nhật múi giờ học tập không làm mất chuỗi (F1)",
         "tags": [
           "Profile"
         ]
@@ -2461,6 +3923,116 @@
         ]
       }
     },
+    "/api/v1/srs/limits": {
+      "patch": {
+        "operationId": "update_srs_limits_api_v1_srs_limits_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SrsLimitsUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_SrsLimitsPayload_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cập nhật giới hạn thẻ mới / thẻ ôn mỗi ngày (F3)",
+        "tags": [
+          "Spaced Repetition"
+        ]
+      }
+    },
+    "/api/v1/srs/queue": {
+      "get": {
+        "operationId": "get_srs_queue_api_v1_srs_queue_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "new_limit",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 200,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "New Limit"
+            }
+          },
+          {
+            "in": "query",
+            "name": "review_limit",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 500,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Review Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_SrsQueuePayload_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Hàng đợi ôn tập SRS hôm nay: thẻ đến hạn trước, thẻ mới sau (F3)",
+        "tags": [
+          "Spaced Repetition"
+        ]
+      }
+    },
     "/api/v1/srs/review": {
       "post": {
         "operationId": "review_card_api_v1_srs_review_post",
@@ -2501,6 +4073,266 @@
         "summary": "Chấm thẻ SRS theo thuật toán SM-2",
         "tags": [
           "Spaced Repetition"
+        ]
+      }
+    },
+    "/api/v1/srs/reviews": {
+      "post": {
+        "operationId": "submit_srs_reviews_api_v1_srs_reviews_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewBatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ReviewBatchResultPayload_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Gửi theo lô kết quả ôn SRS (idempotent theo clientEventId, tự tích hợp F1) (F3)",
+        "tags": [
+          "Spaced Repetition"
+        ]
+      }
+    },
+    "/api/v1/srs/reviews/undo": {
+      "post": {
+        "operationId": "undo_last_review_api_v1_srs_reviews_undo_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_VocabEntryPayload_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Hoàn tác lượt chấm SRS gần nhất (F3)",
+        "tags": [
+          "Spaced Repetition"
+        ]
+      }
+    },
+    "/api/v1/streak": {
+      "get": {
+        "operationId": "get_streak_api_v1_streak_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_StreakSummaryPayload_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Trạng thái chuỗi ngày, thẻ đóng băng và hoạt động hôm nay (F1)",
+        "tags": [
+          "Streaks & Activity"
+        ]
+      }
+    },
+    "/api/v1/vocab": {
+      "get": {
+        "operationId": "list_vocab_api_v1_vocab_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "tag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tag"
+            }
+          },
+          {
+            "in": "query",
+            "name": "level",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Level"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_list_VocabEntryPayload__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Danh sách từ vựng cá nhân kèm bộ lọc tag, level, q, state (F3)",
+        "tags": [
+          "Vocabulary"
+        ]
+      },
+      "post": {
+        "operationId": "create_vocab_api_v1_vocab_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VocabCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_VocabEntryPayload_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Thêm từ vựng vào sổ từ cá nhân và hàng đợi SRS (F3)",
+        "tags": [
+          "Vocabulary"
+        ]
+      }
+    },
+    "/api/v1/vocab/import": {
+      "post": {
+        "operationId": "import_vocab_api_v1_vocab_import_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VocabImportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_VocabImportResultPayload_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Import danh sách từ vựng hàng loạt từ CSV hoặc Anki TSV (F3)",
+        "tags": [
+          "Vocabulary"
         ]
       }
     },

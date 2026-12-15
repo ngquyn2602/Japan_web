@@ -18,6 +18,7 @@ from app.routes import (
     lessons,
     news,
     notebook,
+    pon,
     profile,
     progress,
     reports,
@@ -72,6 +73,7 @@ def create_app(settings_override: Settings | None = None) -> FastAPI:
     application.include_router(curriculum.router)
     application.include_router(streak.router)
     application.include_router(vocab.router)
+    application.include_router(pon.router)
 
     return application
 
