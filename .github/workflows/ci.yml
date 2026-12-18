@@ -2,13 +2,14 @@ name: Kotoba CI
 
 on:
   push:
-    branches: [main]
+    branches:
+      - "**"
   pull_request:
     branches: [main]
 
 jobs:
   backend-api:
-    name: Backend API (Lint, Mypy, Alembic Postgres, Pytest)
+    name: Backend API (Ruff, Mypy, Pytest on PostgreSQL 16 & SQLite)
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -47,8 +48,9 @@ jobs:
       - name: Run Mypy typecheck
         run: uv run mypy app tests
 
-      - name: Migrate, seed & validate curriculum against PostgreSQL 16
+      - name: Migrate, seed & validate against PostgreSQL 16
         env:
+          APP_ENV: development
           KOTOBA_DATABASE_URL: postgresql+psycopg://kotoba:kotoba_ci_password@localhost:5432/kotoba_ci
           JWT_SECRET: ci_test_jwt_secret_minimum_32_characters_long
           AUTH_SECRET: ci_test_auth_secret_minimum_32_characters_long
@@ -58,11 +60,21 @@ jobs:
           uv run python -m app.scripts.seed_curriculum
           uv run python -m app.scripts.validate_content
 
-      - name: Run Pytest suite
+      - name: Run Pytest suite on SQLite
+        env:
+          APP_ENV: development
         run: uv run pytest
 
+      - name: Run Pytest suite on PostgreSQL 16
+        env:
+          APP_ENV: development
+          KOTOBA_TEST_POSTGRES_URL: postgresql+psycopg://kotoba:kotoba_ci_password@localhost:5432/kotoba_test_pg
+        run: |
+          uv run python -c "import psycopg; conn = psycopg.connect('postgresql://kotoba:kotoba_ci_password@localhost:5432/kotoba_ci', autocommit=True); conn.execute('DROP DATABASE IF EXISTS kotoba_test_pg'); conn.execute('CREATE DATABASE kotoba_test_pg'); conn.close()"
+          uv run pytest
+
   frontend-web:
-    name: Frontend Web (Typegen, Lint, Typecheck, Vitest, Build)
+    name: Frontend Web (Typegen, ESLint, Typecheck, Vitest, Build)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -77,9 +89,10 @@ jobs:
         with:
           node-version: "22"
           cache: "npm"
-          cache-dependency-path: apps/web/package-lock.json
+          cache-dependency-path: package-lock.json
 
-      - name: Install frontend dependencies
+      - name: Install workspace & frontend dependencies
+        working-directory: .
         run: npm ci
 
       - name: Generate Next.js route types
@@ -96,3 +109,72 @@ jobs:
 
       - name: Run Next.js production build
         run: npm run build
+
+  e2e-playwright:
+    name: E2E (Playwright OTP -> 5 SRS Cards -> Streak)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: kotoba
+          POSTGRES_PASSWORD: kotoba_ci_password
+          POSTGRES_DB: kotoba_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python & uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install backend dependencies
+        working-directory: apps/api
+        run: uv sync --frozen --all-extras
+
+      - name: Migrate & seed E2E PostgreSQL database
+        working-directory: apps/api
+        env:
+          APP_ENV: development
+          KOTOBA_DATABASE_URL: postgresql+psycopg://kotoba:kotoba_ci_password@localhost:5432/kotoba_e2e
+          JWT_SECRET: ci_test_jwt_secret_minimum_32_characters_long
+          AUTH_SECRET: ci_test_auth_secret_minimum_32_characters_long
+        run: |
+          uv run alembic upgrade head
+          uv run python -m app.scripts.seed
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: package-lock.json
+
+      - name: Install workspace dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium browser
+        working-directory: apps/web
+        run: npx playwright install --with-deps chromium
+
+      - name: Build Next.js for E2E
+        working-directory: apps/web
+        run: npm run build
+
+      - name: Run Playwright E2E suite
+        working-directory: apps/web
+        env:
+          APP_ENV: development
+          KOTOBA_DATABASE_URL: postgresql+psycopg://kotoba:kotoba_ci_password@localhost:5432/kotoba_e2e
+          JWT_SECRET: ci_test_jwt_secret_minimum_32_characters_long
+          AUTH_SECRET: ci_test_auth_secret_minimum_32_characters_long
+        run: npm run test:e2e
