@@ -41,6 +41,7 @@ class VocabItem(Base):
     example_vi: Mapped[str] = mapped_column(Text, nullable=False, default="")
     audio_url: Mapped[str | None] = mapped_column(String(255), nullable=True)
     source: Mapped[str] = mapped_column(String(40), nullable=False, default="manual")
+    anki_guid: Mapped[str | None] = mapped_column(String(64), nullable=True)
     tags_json: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
     mnemonic_vi: Mapped[str] = mapped_column(Text, nullable=False, default="")
     created_at: Mapped[datetime] = mapped_column(
@@ -49,6 +50,12 @@ class VocabItem(Base):
 
     user_entries: Mapped[list[UserVocab]] = relationship(
         back_populates="vocab_item", cascade="all, delete-orphan"
+    )
+
+    __table_args__ = (
+        UniqueConstraint("anki_guid", name="uq_vocab_items_anki_guid"),
+        Index("ix_vocab_items_word_reading", "word", "reading"),
+        Index("ix_vocab_items_source", "source"),
     )
 
 

@@ -10,6 +10,7 @@ from typing import Any
 from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
 
+import app.db.course_models
 import app.db.curriculum_models
 import app.db.f1_models
 import app.db.f2_models

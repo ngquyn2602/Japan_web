@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from logging.config import fileConfig
 
+import app.db.course_models
 import app.db.curriculum_models
 import app.db.f1_models
 import app.db.f2_models

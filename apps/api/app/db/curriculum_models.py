@@ -4,7 +4,17 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Index, Integer, String, Text
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -63,14 +73,22 @@ class Word(ProvenanceMixin, Base):
 class GrammarPoint(ProvenanceMixin, Base):
     __tablename__ = "grammar_points"
 
+    slug: Mapped[str | None] = mapped_column(String(80), nullable=True)
     pattern: Mapped[str] = mapped_column(String(160), nullable=False, index=True)
+    formula: Mapped[str] = mapped_column(Text, nullable=False, default="")
     connection_rules: Mapped[str] = mapped_column(Text, nullable=False)
     meaning_vi: Mapped[str] = mapped_column(String(400), nullable=False)
     nuance_vi: Mapped[str] = mapped_column(Text, nullable=False)
     common_mistakes_vi: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    example_ja: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    example_vi: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    example_furigana_json: Mapped[dict[str, object] | None] = mapped_column(JSON, nullable=True)
+    content_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
     similar_contrasts: Mapped[list[dict[str, str]]] = mapped_column(
         JSON, nullable=False, default=list
     )
+
+    __table_args__ = (UniqueConstraint("slug", name="uq_grammar_points_slug"),)
 
 
 class ExampleSentence(ProvenanceMixin, Base):
