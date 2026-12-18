@@ -65,3 +65,17 @@ def import_vocab(
 ) -> dict[str, object]:
     payload = VocabSrsService(db).import_vocab(user, body)
     return ok_response(payload.model_dump(by_alias=True))
+
+
+@router.delete(
+    "/{user_vocab_id}",
+    summary="Xóa từ vựng khỏi sổ từ cá nhân và hàng đợi SRS (F3)",
+    response_model=ApiResponse[dict[str, str]],
+)
+def delete_vocab(
+    user_vocab_id: str,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict[str, object]:
+    payload = VocabSrsService(db).delete_vocab(user, user_vocab_id)
+    return ok_response(payload)

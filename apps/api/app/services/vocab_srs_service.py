@@ -673,3 +673,35 @@ class VocabSrsService:
 
         self.db.commit()
         return _to_vocab_payload(entry)
+
+    def delete_vocab(self, user: User, user_vocab_id: str) -> dict[str, object]:
+        entry = self.db.scalar(
+            select(UserVocab)
+            .options(joinedload(UserVocab.vocab_item))
+            .where(
+                UserVocab.id == user_vocab_id,
+                UserVocab.user_id == user.id,
+            )
+        )
+        if entry is None:
+            raise NotFoundError("Không tìm thấy từ vựng trong sổ từ của bạn.")
+
+        vocab_item = entry.vocab_item
+        for log in list(
+            self.db.scalars(
+                select(ReviewLog).where(ReviewLog.user_vocab_id == entry.id)
+            ).all()
+        ):
+            self.db.delete(log)
+        self.db.delete(entry)
+        self.db.flush()
+
+        if vocab_item is not None and vocab_item.owner_user_id == user.id:
+            remaining = self.db.scalar(
+                select(UserVocab.id).where(UserVocab.vocab_id == vocab_item.id).limit(1)
+            )
+            if remaining is None:
+                self.db.delete(vocab_item)
+
+        self.db.commit()
+        return {"deletedId": user_vocab_id}

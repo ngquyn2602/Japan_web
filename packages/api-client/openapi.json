@@ -30,6 +30,7 @@
               "card_review",
               "lesson_complete",
               "article_read",
+              "test_pass",
               "word_save",
               "manual_checkin"
             ],
@@ -436,6 +437,30 @@
           "data"
         ],
         "title": "ApiResponse[VocabImportResultPayload]",
+        "type": "object"
+      },
+      "ApiResponse_dict_str__str__": {
+        "properties": {
+          "data": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Data",
+            "type": "object"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          },
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[dict[str, str]]",
         "type": "object"
       },
       "ApiResponse_list_VocabEntryPayload__": {
@@ -4336,6 +4361,48 @@
           }
         },
         "summary": "Import danh sách từ vựng hàng loạt từ CSV hoặc Anki TSV (F3)",
+        "tags": [
+          "Vocabulary"
+        ]
+      }
+    },
+    "/api/v1/vocab/{user_vocab_id}": {
+      "delete": {
+        "operationId": "delete_vocab_api_v1_vocab__user_vocab_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_vocab_id",
+            "required": true,
+            "schema": {
+              "title": "User Vocab Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_dict_str__str__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Xóa từ vựng khỏi sổ từ cá nhân và hàng đợi SRS (F3)",
         "tags": [
           "Vocabulary"
         ]

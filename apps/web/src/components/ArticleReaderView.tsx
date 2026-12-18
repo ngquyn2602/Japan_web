@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { Route } from "next";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createBrowserApiClient, extractApiErrorMessage } from "@jpan/api-client";
 import type { ReadingArticle, ReadingArticleVocabulary } from "@/data/articles";
 import { extractKanjiDetails } from "@/data/curriculum/kanjiData";
 import { playJapaneseSpeech, stopSpeech } from "@/utils/speech";
@@ -109,25 +110,37 @@ export function ArticleReaderView({
       return;
     }
     try {
-      const response = await fetch("/api/notebook", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const api = createBrowserApiClient();
+      const response = await api.POST("/api/v1/vocab", {
+        body: {
           word: vocab.word,
           reading: vocab.reading,
-          romaji: vocab.romaji,
-          hanViet: vocab.hanViet,
-          meaning: vocab.meaning,
+          meaningVi: vocab.meaning,
+          hanViet: vocab.hanViet ?? null,
           level: article.level,
-          source: "Bài đọc",
-          sourceRef: article.title,
-          example: vocab.example,
-          exampleTranslation: vocab.exampleTranslation,
-        }),
+          partOfSpeech: "noun",
+          exampleJa: vocab.example,
+          exampleVi: vocab.exampleTranslation,
+          source: "article",
+          tags: [article.title],
+          notes: vocab.romaji ? `Romaji: ${vocab.romaji}` : "",
+          mnemonicVi: "",
+        },
       });
-      if (response.ok) {
+      if (response.response.ok && response.data?.ok) {
         setSavedVocabIds((prev) => (prev.includes(vocab.id) ? prev : [...prev, vocab.id]));
         setNotice(`Đã lưu "${vocab.word}" vào Sổ từ.`);
+        void api.POST("/api/v1/activity/events", {
+          body: {
+            clientEventId: `word-save:${article.id}:${vocab.id}`,
+            eventType: "word_save",
+            count: 1,
+            durationSeconds: 0,
+            targetId: article.id,
+          },
+        });
+      } else {
+        setNotice(extractApiErrorMessage(response.error, "Không thể lưu từ lúc này. Vui lòng thử lại."));
       }
     } catch {
       setNotice("Không thể lưu từ lúc này. Vui lòng thử lại.");

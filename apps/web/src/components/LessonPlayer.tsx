@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { Route } from "next";
 import { useRef, useState } from "react";
+import { createBrowserApiClient, extractApiErrorMessage } from "@jpan/api-client";
 import type { CurriculumLesson } from "@/data/curriculum/lessons";
 import type { KanjiItem } from "@/data/curriculum/kanjiData";
 import { playJapaneseSpeech } from "@/utils/speech";
@@ -49,25 +50,28 @@ export function LessonPlayer({
     }
 
     try {
-      const response = await fetch("/api/notebook", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const api = createBrowserApiClient();
+      const response = await api.POST("/api/v1/vocab", {
+        body: {
           word: vocab.word,
           reading: vocab.reading,
-          romaji: vocab.romaji,
-          hanViet: vocab.hanViet,
-          meaning: vocab.meaning,
+          meaningVi: vocab.meaning,
+          hanViet: vocab.hanViet ?? null,
           level: lesson.level,
-          source: "Bài học",
-          sourceRef: lesson.title,
-          example: vocab.example.ja,
-          exampleTranslation: vocab.example.vi,
-        }),
+          partOfSpeech: "noun",
+          exampleJa: vocab.example.ja,
+          exampleVi: vocab.example.vi,
+          source: "lesson",
+          tags: [lesson.title],
+          notes: vocab.romaji ? `Romaji: ${vocab.romaji}` : "",
+          mnemonicVi: "",
+        },
       });
-      if (response.ok) {
+      if (response.response.ok && response.data?.ok) {
         setSavedVocabIds((prev) => (prev.includes(vocab.id) ? prev : [...prev, vocab.id]));
         setNotice(`Đã lưu "${vocab.word}" vào Sổ từ của bạn.`);
+      } else {
+        setNotice(extractApiErrorMessage(response.error, "Không thể lưu từ vào Sổ từ."));
       }
     } catch {
       setNotice("Không thể kết nối máy chủ khi lưu vào Sổ từ.");

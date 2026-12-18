@@ -807,6 +807,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/vocab/{user_vocab_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Xóa từ vựng khỏi sổ từ cá nhân và hàng đợi SRS (F3) */
+        delete: operations["delete_vocab_api_v1_vocab__user_vocab_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -849,7 +866,7 @@ export interface components {
              * Eventtype
              * @enum {string}
              */
-            eventType: "card_review" | "lesson_complete" | "article_read" | "word_save" | "manual_checkin";
+            eventType: "card_review" | "lesson_complete" | "article_read" | "test_pass" | "word_save" | "manual_checkin";
             /** Occurredat */
             occurredAt?: string | null;
             /** Targetid */
@@ -1021,6 +1038,19 @@ export interface components {
         /** ApiResponse[VocabImportResultPayload] */
         ApiResponse_VocabImportResultPayload_: {
             data: components["schemas"]["VocabImportResultPayload"];
+            meta?: components["schemas"]["ResponseMeta"];
+            /**
+             * Ok
+             * @default true
+             */
+            ok: boolean;
+        };
+        /** ApiResponse[dict[str, str]] */
+        ApiResponse_dict_str__str__: {
+            /** Data */
+            data: {
+                [key: string]: string;
+            };
             meta?: components["schemas"]["ResponseMeta"];
             /**
              * Ok
@@ -3248,6 +3278,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponse_VocabImportResultPayload_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_vocab_api_v1_vocab__user_vocab_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_vocab_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_dict_str__str__"];
                 };
             };
             /** @description Validation Error */

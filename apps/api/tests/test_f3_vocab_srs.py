@@ -340,3 +340,33 @@ def test_f3_stale_offline_reviews_sync_srs_without_patching_streak(
     assert body["streak"]["current"] == 0
     assert body["streak"]["xp"] == 0
     assert body["streak"]["checkedInToday"] is False
+
+
+def test_f3_delete_vocab_requires_ownership(client: TestClient) -> None:
+    tok_a = _login_user(client, "owner-del@kotoba.vn")
+    created = client.post(
+        "/api/v1/vocab",
+        json={"word": "消す", "reading": "けす", "meaningVi": "Xóa", "level": "N4"},
+    )
+    assert created.status_code == 200
+    uid = created.json()["data"]["id"]
+
+    # Another user cannot delete it -> 404
+    _login_user(client, "thief-del@kotoba.vn")
+    other_del = client.delete(f"/api/v1/vocab/{uid}")
+    assert other_del.status_code == 404
+
+    # Owner deletes it -> 200 and no longer listed
+    client.cookies.clear()
+    own_del = client.delete(
+        f"/api/v1/vocab/{uid}",
+        headers={"Authorization": f"Bearer {tok_a}", "X-Kotoba-Client": "web-ssr"},
+    )
+    assert own_del.status_code == 200
+    assert own_del.json()["data"]["deletedId"] == uid
+    listed = client.get(
+        "/api/v1/vocab",
+        headers={"Authorization": f"Bearer {tok_a}", "X-Kotoba-Client": "web-ssr"},
+    )
+    assert listed.status_code == 200
+    assert all(row["id"] != uid for row in listed.json()["data"])

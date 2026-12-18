@@ -4,6 +4,12 @@ import type { components, paths } from "../generated/schema";
 export type { components, paths };
 export type UserPublicDto = components["schemas"]["UserPublic"];
 export type AuthSessionDto = components["schemas"]["AuthSessionPayload"];
+export type VocabEntryDto = components["schemas"]["VocabEntryPayload"];
+export type SrsQueueDto = components["schemas"]["SrsQueuePayload"];
+export type SrsLimitsDto = components["schemas"]["SrsLimitsPayload"];
+export type ReviewBatchResultDto = components["schemas"]["ReviewBatchResultPayload"];
+export type VocabImportResultDto = components["schemas"]["VocabImportResultPayload"];
+export type StreakSummaryDto = components["schemas"]["StreakSummaryPayload"];
 
 export interface MappedUserPublic extends Omit<UserPublicDto, "createdAt" | "updatedAt"> {
   createdAt: Date | null;
