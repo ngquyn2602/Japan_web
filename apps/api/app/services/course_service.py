@@ -260,7 +260,7 @@ class CourseService:
                     changed = True
                 elif sp.status != "completed":
                     sp.status = "completed"
-                    sp.unlocked_via = sp.unlocked_via or "n5_exempt"
+                    sp.unlocked_via = "n5_exempt"
                     sp.completed_at = sp.completed_at or now
                     changed = True
 
@@ -1999,6 +1999,7 @@ class CourseService:
     ) -> TestDraftSavePayload:
         server_now = _ensure_utc(now)
         course = self._get_course(slug, user, preview=False)
+        self._ensure_course_progress(user.id, course, now=server_now)
         test, _ = self._get_course_test(course, test_slug, user, preview=False)
         attempt = self.db.scalar(
             select(TestAttempt).where(
@@ -2374,7 +2375,9 @@ class CourseService:
         attempt_id: str | None = None,
     ) -> TestReportPayload:
         course = self._get_course(slug, user, preview=False)
-        setting = self._get_or_create_course_setting(user.id, course)
+        setting, _, _, _ = self._ensure_course_progress(
+            user.id, course, now=datetime.now(UTC)
+        )
         test, _ = self._get_course_test(course, test_slug, user, preview=False)
 
         stmt = select(TestAttempt).where(

@@ -23,12 +23,14 @@ def upgrade() -> None:
     with op.batch_alter_table("courses") as batch_op:
         batch_op.add_column(sa.Column("published_at", sa.DateTime(timezone=True), nullable=True))
         batch_op.add_column(
-            sa.Column(
-                "published_by_user_id",
-                sa.String(length=36),
-                sa.ForeignKey("users.id", ondelete="SET NULL"),
-                nullable=True,
-            )
+            sa.Column("published_by_user_id", sa.String(length=36), nullable=True)
+        )
+        batch_op.create_foreign_key(
+            "fk_courses_published_by_user_id",
+            "users",
+            ["published_by_user_id"],
+            ["id"],
+            ondelete="SET NULL",
         )
 
     with op.batch_alter_table("test_attempts") as batch_op:
@@ -130,5 +132,6 @@ def downgrade() -> None:
         batch_op.drop_column("draft_answers_json")
 
     with op.batch_alter_table("courses") as batch_op:
+        batch_op.drop_constraint("fk_courses_published_by_user_id", type_="foreignkey")
         batch_op.drop_column("published_by_user_id")
         batch_op.drop_column("published_at")
