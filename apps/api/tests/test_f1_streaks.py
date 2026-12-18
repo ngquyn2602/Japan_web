@@ -112,17 +112,22 @@ def test_f1_api_idempotency_thresholds_forbid_client_xp_and_timezone(
     assert tz_res.json()["data"]["longest"] == 1
 
 
-def test_f1_read_plus_save_threshold(client: TestClient) -> None:
-    _login_user(client, "reader-f1@kotoba.vn")
+def test_f1_read_plus_save_threshold(
+    client: TestClient, test_settings: Settings
+) -> None:
+    user_id = _login_user(client, "reader-f1@kotoba.vn")
+    factory = get_session_factory(test_settings)
 
-    # Reading 1 article alone does not satisfy check-in
-    r1 = client.post(
-        "/api/v1/activity/events",
-        json={"clientEventId": "read-1", "eventType": "article_read"},
-    )
-    assert r1.status_code == 200
-    assert r1.json()["data"]["streak"]["checkedInToday"] is False
-    assert r1.json()["data"]["streak"]["current"] == 0
+    # Reading 1 article (recorded internally by grading/reading service) does not satisfy check-in alone
+    with factory() as db:
+        user = db.scalar(select(User).where(User.id == user_id))
+        assert user is not None
+        r1 = StreakService(db).record_internal_activity_event(
+            user,
+            ActivityEventRequest(client_event_id="read-1", event_type="article_read"),
+        )
+        assert r1.streak.checked_in_today is False
+        assert r1.streak.current == 0
 
     # Saving 1 word alongside 1 article read triggers automatic check-in
     w1 = client.post(
@@ -151,13 +156,13 @@ def test_f1_streak_boundaries_freezes_and_resets(
         dec31_utc = datetime(2026, 12, 31, 16, 55, tzinfo=UTC)
         jan01_utc = datetime(2026, 12, 31, 17, 5, tzinfo=UTC)
 
-        res1 = svc.record_activity_event(
+        res1 = svc.record_internal_activity_event(
             user,
             ActivityEventRequest(client_event_id="ny-1", event_type="lesson_complete"),
             now=dec31_utc,
         )
         assert res1.streak.current == 1
-        res2 = svc.record_activity_event(
+        res2 = svc.record_internal_activity_event(
             user,
             ActivityEventRequest(client_event_id="ny-2", event_type="lesson_complete"),
             now=jan01_utc,
@@ -169,7 +174,7 @@ def test_f1_streak_boundaries_freezes_and_resets(
         base = jan01_utc
         for day_offset in range(1, 20):
             ts = base + timedelta(days=day_offset)
-            res = svc.record_activity_event(
+            res = svc.record_internal_activity_event(
                 user,
                 ActivityEventRequest(
                     client_event_id=f"c-{day_offset}", event_type="lesson_complete"
@@ -186,7 +191,7 @@ def test_f1_streak_boundaries_freezes_and_resets(
         assert summary_gap_1.current == 21
         assert summary_gap_1.freeze_protected is True
 
-        recovered = svc.record_activity_event(
+        recovered = svc.record_internal_activity_event(
             user,
             ActivityEventRequest(client_event_id="recover-1", event_type="lesson_complete"),
             now=day22_missed_then_23,
@@ -200,7 +205,7 @@ def test_f1_streak_boundaries_freezes_and_resets(
         assert summary_multi_miss.current == 0
         assert summary_multi_miss.longest == 22
 
-        restarted = svc.record_activity_event(
+        restarted = svc.record_internal_activity_event(
             user,
             ActivityEventRequest(client_event_id="restart-1", event_type="lesson_complete"),
             now=multi_gap,
@@ -220,12 +225,12 @@ def test_f1_streak_boundaries_freezes_and_resets(
         # 6. End of February (non-leap 2027-02-28 -> 2027-03-01 and leap 2028-02-28 -> 02-29 -> 03-01)
         feb28_2027 = datetime(2027, 2, 28, 3, 0, tzinfo=UTC)
         mar01_2027 = datetime(2027, 3, 1, 3, 0, tzinfo=UTC)
-        r_feb = svc.record_activity_event(
+        r_feb = svc.record_internal_activity_event(
             user,
             ActivityEventRequest(client_event_id="feb27-1", event_type="lesson_complete"),
             now=feb28_2027,
         )
-        r_mar = svc.record_activity_event(
+        r_mar = svc.record_internal_activity_event(
             user,
             ActivityEventRequest(client_event_id="mar27-1", event_type="lesson_complete"),
             now=mar01_2027,
@@ -235,17 +240,17 @@ def test_f1_streak_boundaries_freezes_and_resets(
         feb28_2028 = datetime(2028, 2, 28, 3, 0, tzinfo=UTC)
         feb29_2028 = datetime(2028, 2, 29, 3, 0, tzinfo=UTC)
         mar01_2028 = datetime(2028, 3, 1, 3, 0, tzinfo=UTC)
-        r_l1 = svc.record_activity_event(
+        r_l1 = svc.record_internal_activity_event(
             user,
             ActivityEventRequest(client_event_id="leap-1", event_type="lesson_complete"),
             now=feb28_2028,
         )
-        r_l2 = svc.record_activity_event(
+        r_l2 = svc.record_internal_activity_event(
             user,
             ActivityEventRequest(client_event_id="leap-2", event_type="lesson_complete"),
             now=feb29_2028,
         )
-        r_l3 = svc.record_activity_event(
+        r_l3 = svc.record_internal_activity_event(
             user,
             ActivityEventRequest(client_event_id="leap-3", event_type="lesson_complete"),
             now=mar01_2028,
@@ -312,7 +317,7 @@ def test_f1_occurred_at_48h_backfill_cap_and_7day_timezone_cooldown(
 
         # 2. Boundary just past 48h (48h01m ago): also ignored for XP & streak
         stale_48h1m = base_now - timedelta(hours=48, minutes=1)
-        boundary_stale = svc.record_activity_event(
+        boundary_stale = svc.record_internal_activity_event(
             user,
             ActivityEventRequest(
                 client_event_id="stale-sync-48h1m",
@@ -327,7 +332,7 @@ def test_f1_occurred_at_48h_backfill_cap_and_7day_timezone_cooldown(
 
         # 3. Event within 48h (25h ago -> yesterday local date): counts normally toward XP & active streak
         valid_ts = base_now - timedelta(hours=25)
-        valid_res = svc.record_activity_event(
+        valid_res = svc.record_internal_activity_event(
             user,
             ActivityEventRequest(
                 client_event_id="valid-sync-25h",
@@ -377,43 +382,85 @@ def test_f1_occurred_at_48h_backfill_cap_and_7day_timezone_cooldown(
     assert blocked.json()["error"]["code"] == "TIMEZONE_CHANGE_COOLDOWN"
 
 
-def test_f1_daily_xp_caps_by_event_type(client: TestClient) -> None:
-    _login_user(client, "xpcaps@kotoba.vn")
+def test_f1_client_cannot_spoof_server_only_completion_events(
+    client: TestClient,
+) -> None:
+    _login_user(client, "spoof-blocker@kotoba.vn")
 
-    # 1. lesson_complete capped at 60 XP/day (3 * 20 XP)
-    for idx in range(3):
-        r = client.post(
+    for ev_type in ("lesson_complete", "article_read", "test_pass"):
+        res = client.post(
             "/api/v1/activity/events",
-            json={"clientEventId": f"les-{idx}", "eventType": "lesson_complete"},
+            json={
+                "clientEventId": f"spoof-{ev_type}",
+                "eventType": ev_type,
+                "count": 3,
+                "targetId": "fake-id",
+            },
         )
-        assert r.status_code == 200
-        assert r.json()["data"]["xpAwarded"] == 20
+        assert res.status_code == 403
+        assert res.json()["error"]["code"] == "CLIENT_COMPLETION_FORBIDDEN"
 
-    # 4th lesson on same day still records activity but grants 0 XP
-    r4 = client.post(
-        "/api/v1/activity/events",
-        json={"clientEventId": "les-3", "eventType": "lesson_complete"},
-    )
-    assert r4.status_code == 200
-    assert r4.json()["data"]["xpAwarded"] == 0
+    streak_after = client.get("/api/v1/streak")
+    assert streak_after.status_code == 200
+    assert streak_after.json()["data"]["xp"] == 0
+    assert streak_after.json()["data"]["current"] == 0
+    assert streak_after.json()["data"]["checkedInToday"] is False
+    assert streak_after.json()["data"]["todayActivity"]["lessons"] == 0
+    assert streak_after.json()["data"]["todayActivity"]["articlesRead"] == 0
 
-    # 2. article_read capped at 45 XP/day (3 * 15 XP)
-    for idx in range(3):
-        a = client.post(
-            "/api/v1/activity/events",
-            json={"clientEventId": f"art-{idx}", "eventType": "article_read"},
+
+def test_f1_daily_xp_caps_by_event_type(
+    client: TestClient, test_settings: Settings
+) -> None:
+    user_id = _login_user(client, "xpcaps@kotoba.vn")
+    factory = get_session_factory(test_settings)
+
+    # 1 & 2 & 3. Server-internal completion events respect daily caps (60 / 45 / 150)
+    with factory() as db:
+        user = db.scalar(select(User).where(User.id == user_id))
+        assert user is not None
+        svc = StreakService(db)
+
+        for idx in range(3):
+            r = svc.record_internal_activity_event(
+                user,
+                ActivityEventRequest(client_event_id=f"les-{idx}", event_type="lesson_complete"),
+            )
+            assert r.xp_awarded == 20
+
+        r4 = svc.record_internal_activity_event(
+            user,
+            ActivityEventRequest(client_event_id="les-3", event_type="lesson_complete"),
         )
-        assert a.status_code == 200
-        assert a.json()["data"]["xpAwarded"] == 15
+        assert r4.xp_awarded == 0
 
-    a4 = client.post(
-        "/api/v1/activity/events",
-        json={"clientEventId": "art-3", "eventType": "article_read"},
-    )
-    assert a4.status_code == 200
-    assert a4.json()["data"]["xpAwarded"] == 0
+        for idx in range(3):
+            a = svc.record_internal_activity_event(
+                user,
+                ActivityEventRequest(client_event_id=f"art-{idx}", event_type="article_read"),
+            )
+            assert a.xp_awarded == 15
 
-    # 3. card_review capped at 100 XP/day (45 cards -> 90 XP, +10 cards -> capped at +10 XP)
+        a4 = svc.record_internal_activity_event(
+            user,
+            ActivityEventRequest(client_event_id="art-3", event_type="article_read"),
+        )
+        assert a4.xp_awarded == 0
+
+        for idx in range(3):
+            t = svc.record_internal_activity_event(
+                user,
+                ActivityEventRequest(client_event_id=f"tst-{idx}", event_type="test_pass"),
+            )
+            assert t.xp_awarded == 50
+
+        t4 = svc.record_internal_activity_event(
+            user,
+            ActivityEventRequest(client_event_id="tst-3", event_type="test_pass"),
+        )
+        assert t4.xp_awarded == 0
+
+    # 4. card_review capped at 100 XP/day (45 cards -> 90 XP, +10 cards -> capped at +10 XP)
     c1 = client.post(
         "/api/v1/activity/events",
         json={"clientEventId": "crd-1", "eventType": "card_review", "count": 45},
@@ -435,5 +482,5 @@ def test_f1_daily_xp_caps_by_event_type(client: TestClient) -> None:
     assert c3.status_code == 200
     assert c3.json()["data"]["xpAwarded"] == 0
 
-    # Total today XP = 60 (lessons) + 10 (goal bonus once) + 45 (articles) + 100 (cards) = 215 XP
-    assert c3.json()["data"]["streak"]["xp"] == 215
+    # Total today XP = 60 (lessons) + 10 (goal bonus once) + 45 (articles) + 150 (tests) + 100 (cards) = 365 XP
+    assert c3.json()["data"]["streak"]["xp"] == 365

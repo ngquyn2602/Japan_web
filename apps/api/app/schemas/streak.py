@@ -13,9 +13,14 @@ ActivityEventType = Literal[
     "card_review",
     "lesson_complete",
     "article_read",
+    "test_pass",
     "word_save",
     "manual_checkin",
 ]
+
+SERVER_ONLY_EVENT_TYPES: frozenset[str] = frozenset(
+    {"lesson_complete", "article_read", "test_pass"}
+)
 
 
 class ActivityEventRequest(ApiModel):

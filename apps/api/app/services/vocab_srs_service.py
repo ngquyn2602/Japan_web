@@ -603,7 +603,7 @@ class VocabSrsService:
 
         streak_summary = self.streaks.get_streak(user, now=server_now)
         if stale_logs_count > 0 and first_stale_event_id is not None:
-            event_res = self.streaks.record_activity_event(
+            event_res = self.streaks.record_internal_activity_event(
                 user,
                 ActivityEventRequest(
                     client_event_id=f"srs-reviews-stale:{first_stale_event_id}",
@@ -616,7 +616,7 @@ class VocabSrsService:
             )
             streak_summary = event_res.streak
         if recent_logs_count > 0 and first_recent_event_id is not None:
-            event_res = self.streaks.record_activity_event(
+            event_res = self.streaks.record_internal_activity_event(
                 user,
                 ActivityEventRequest(
                     client_event_id=f"srs-reviews:{first_recent_event_id}",

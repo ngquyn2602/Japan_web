@@ -15,6 +15,7 @@ from app.db.learning_models import UserProfile, UserStreak
 from app.db.models import User, new_uuid
 from app.repositories.learning_repo import LearningRepository
 from app.schemas.streak import (
+    SERVER_ONLY_EVENT_TYPES,
     ActivityEventRequest,
     ActivityEventResultPayload,
     DailyActivityPayload,
@@ -39,6 +40,7 @@ DAILY_XP_CAPS_BY_EVENT: dict[str, int] = {
     "card_review": 100,
     "lesson_complete": 60,
     "article_read": 45,
+    "test_pass": 150,
     "word_save": 0,
     "manual_checkin": 0,
 }
@@ -46,6 +48,7 @@ XP_PER_EVENT_UNIT: dict[str, int] = {
     "card_review": 2,
     "lesson_complete": 20,
     "article_read": 15,
+    "test_pass": 50,
     "word_save": 0,
     "manual_checkin": 0,
 }
@@ -344,6 +347,22 @@ class StreakService:
         return [slug for slug in now_accessories if slug not in prev_accessories]
 
     def record_activity_event(
+        self,
+        user: User,
+        body: ActivityEventRequest,
+        *,
+        now: datetime | None = None,
+    ) -> ActivityEventResultPayload:
+        """Public /activity/events handler: rejects completion events reserved for server grading."""
+        if body.event_type in SERVER_ONLY_EVENT_TYPES:
+            raise AppError(
+                "Sự kiện hoàn thành bài học, bài đọc hoặc bài kiểm tra chỉ được ghi nhận từ hệ thống chấm điểm trên máy chủ.",
+                status_code=403,
+                code="CLIENT_COMPLETION_FORBIDDEN",
+            )
+        return self.record_internal_activity_event(user, body, now=now)
+
+    def record_internal_activity_event(
         self,
         user: User,
         body: ActivityEventRequest,

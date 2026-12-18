@@ -65,7 +65,7 @@ def test_f2_pon_catalog_unlock_at_milestones_never_revoked_and_equip_slot(
         streaks = StreakService(db)
         last_res = None
         for d in range(3):
-            last_res = streaks.record_activity_event(
+            last_res = streaks.record_internal_activity_event(
                 user,
                 ActivityEventRequest(client_event_id=f"pon-d{d}", event_type="lesson_complete"),
                 now=base + timedelta(days=d),
