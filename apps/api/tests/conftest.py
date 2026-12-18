@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import os
 from collections.abc import Generator
 from pathlib import Path
+from urllib.parse import urlparse
 
 import pytest
 from alembic import command
@@ -13,15 +15,29 @@ from app.db.session import get_db, get_engine_for_url, get_session_factory
 from app.main import create_app
 from app.middleware.rate_limit import rate_limiter
 from fastapi.testclient import TestClient
+from sqlalchemy import text
+
+
+def _resolve_test_db_url(tmp_path: Path) -> tuple[str, bool]:
+    pg_url = os.environ.get("KOTOBA_TEST_POSTGRES_URL", "").strip()
+    if pg_url:
+        parsed = urlparse(pg_url)
+        if parsed.hostname not in {"localhost", "127.0.0.1"}:
+            raise RuntimeError(
+                "Refusing to run destructive test schema reset on non-local PostgreSQL host."
+            )
+        return pg_url, True
+    db_file = tmp_path / "test_kotoba.db"
+    return f"sqlite:///{db_file.as_posix()}", False
 
 
 @pytest.fixture()
 def test_settings(tmp_path: Path) -> Settings:
-    db_file = tmp_path / "test_kotoba.db"
+    db_url, _ = _resolve_test_db_url(tmp_path)
     return Settings(
         APP_ENV="test",
         LOG_LEVEL="WARNING",
-        KOTOBA_DATABASE_URL=f"sqlite:///{db_file.as_posix()}",
+        KOTOBA_DATABASE_URL=db_url,
         JWT_SECRET="test_jwt_secret_key_min_32_characters_long",  # noqa: S106
         AUTH_SECRET="test_otp_pepper_min_32_characters_long",  # noqa: S106
         REDIS_URL="",
@@ -34,6 +50,14 @@ def test_settings(tmp_path: Path) -> Settings:
 @pytest.fixture()
 def client(test_settings: Settings) -> Generator[TestClient, None, None]:
     rate_limiter.reset()
+
+    if test_settings.database_url_sync.startswith("postgresql"):
+        engine = get_engine_for_url(test_settings.database_url_sync)
+        with engine.begin() as conn:
+            conn.execute(text("DROP SCHEMA IF EXISTS public CASCADE"))
+            conn.execute(text("CREATE SCHEMA public"))
+        engine.dispose()
+        get_engine_for_url.cache_clear()
 
     alembic_cfg = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
     alembic_cfg.set_main_option("sqlalchemy.url", test_settings.database_url_sync)

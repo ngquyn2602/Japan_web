@@ -10,6 +10,7 @@ import app.db.f2_models
 import app.db.f3_models
 import app.db.learning_models
 import app.db.models  # noqa: F401
+import sqlalchemy as sa
 from alembic import context
 from app.core.config import get_settings
 from app.db.base import Base
@@ -45,6 +46,21 @@ def run_migrations_online() -> None:
     connectable = build_engine(get_url())
 
     with connectable.connect() as connection:
+        if connection.dialect.name == "postgresql":
+            connection.execute(
+                sa.text(
+                    "CREATE TABLE IF NOT EXISTS alembic_version "
+                    "(version_num VARCHAR(64) NOT NULL, "
+                    "CONSTRAINT alembic_version_pkc PRIMARY KEY (version_num))"
+                )
+            )
+            connection.execute(
+                sa.text(
+                    "ALTER TABLE alembic_version "
+                    "ALTER COLUMN version_num TYPE VARCHAR(64)"
+                )
+            )
+            connection.commit()
         context.configure(
             connection=connection,
             target_metadata=target_metadata,

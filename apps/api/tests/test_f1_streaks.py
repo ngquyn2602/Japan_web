@@ -375,3 +375,65 @@ def test_f1_occurred_at_48h_backfill_cap_and_7day_timezone_cooldown(
     )
     assert blocked.status_code == 429
     assert blocked.json()["error"]["code"] == "TIMEZONE_CHANGE_COOLDOWN"
+
+
+def test_f1_daily_xp_caps_by_event_type(client: TestClient) -> None:
+    _login_user(client, "xpcaps@kotoba.vn")
+
+    # 1. lesson_complete capped at 60 XP/day (3 * 20 XP)
+    for idx in range(3):
+        r = client.post(
+            "/api/v1/activity/events",
+            json={"clientEventId": f"les-{idx}", "eventType": "lesson_complete"},
+        )
+        assert r.status_code == 200
+        assert r.json()["data"]["xpAwarded"] == 20
+
+    # 4th lesson on same day still records activity but grants 0 XP
+    r4 = client.post(
+        "/api/v1/activity/events",
+        json={"clientEventId": "les-3", "eventType": "lesson_complete"},
+    )
+    assert r4.status_code == 200
+    assert r4.json()["data"]["xpAwarded"] == 0
+
+    # 2. article_read capped at 45 XP/day (3 * 15 XP)
+    for idx in range(3):
+        a = client.post(
+            "/api/v1/activity/events",
+            json={"clientEventId": f"art-{idx}", "eventType": "article_read"},
+        )
+        assert a.status_code == 200
+        assert a.json()["data"]["xpAwarded"] == 15
+
+    a4 = client.post(
+        "/api/v1/activity/events",
+        json={"clientEventId": "art-3", "eventType": "article_read"},
+    )
+    assert a4.status_code == 200
+    assert a4.json()["data"]["xpAwarded"] == 0
+
+    # 3. card_review capped at 100 XP/day (45 cards -> 90 XP, +10 cards -> capped at +10 XP)
+    c1 = client.post(
+        "/api/v1/activity/events",
+        json={"clientEventId": "crd-1", "eventType": "card_review", "count": 45},
+    )
+    assert c1.status_code == 200
+    assert c1.json()["data"]["xpAwarded"] == 90
+
+    c2 = client.post(
+        "/api/v1/activity/events",
+        json={"clientEventId": "crd-2", "eventType": "card_review", "count": 10},
+    )
+    assert c2.status_code == 200
+    assert c2.json()["data"]["xpAwarded"] == 10
+
+    c3 = client.post(
+        "/api/v1/activity/events",
+        json={"clientEventId": "crd-3", "eventType": "card_review", "count": 5},
+    )
+    assert c3.status_code == 200
+    assert c3.json()["data"]["xpAwarded"] == 0
+
+    # Total today XP = 60 (lessons) + 10 (goal bonus once) + 45 (articles) + 100 (cards) = 215 XP
+    assert c3.json()["data"]["streak"]["xp"] == 215

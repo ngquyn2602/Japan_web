@@ -6,7 +6,7 @@ import math
 from datetime import UTC, date, datetime, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
@@ -35,7 +35,20 @@ DEFAULT_STREAK_THRESHOLDS: dict[str, int] = {
     "freeze_interval_days": 7,
     "max_freezes": 2,
 }
-DAILY_CARD_XP_CAP = 100
+DAILY_XP_CAPS_BY_EVENT: dict[str, int] = {
+    "card_review": 100,
+    "lesson_complete": 60,
+    "article_read": 45,
+    "word_save": 0,
+    "manual_checkin": 0,
+}
+XP_PER_EVENT_UNIT: dict[str, int] = {
+    "card_review": 2,
+    "lesson_complete": 20,
+    "article_read": 15,
+    "word_save": 0,
+    "manual_checkin": 0,
+}
 STREAK_BACKFILL_MAX_AGE = timedelta(hours=48)
 TIMEZONE_CHANGE_COOLDOWN = timedelta(days=7)
 
@@ -406,16 +419,29 @@ class StreakService:
 
         xp_awarded = 0
         if within_backfill_window:
-            if body.event_type == "card_review":
-                raw_card_xp = body.count * 2
-                remaining_cap = max(0, DAILY_CARD_XP_CAP - activity.xp_from_cards)
-                xp_awarded = min(raw_card_xp, remaining_cap)
-                activity.xp_from_cards += xp_awarded
+            cap = DAILY_XP_CAPS_BY_EVENT.get(body.event_type, 0)
+            unit_xp = XP_PER_EVENT_UNIT.get(body.event_type, 0)
+            raw_xp = body.count * unit_xp
+            if cap > 0 and raw_xp > 0:
+                awarded_today = int(
+                    self.db.scalar(
+                        select(func.coalesce(func.sum(ActivityEvent.xp_awarded), 0)).where(
+                            ActivityEvent.user_id == user.id,
+                            ActivityEvent.event_type == body.event_type,
+                            ActivityEvent.local_date == event_date,
+                        )
+                    )
+                    or 0
+                )
+                if body.event_type == "card_review":
+                    awarded_today = max(awarded_today, activity.xp_from_cards)
+                remaining_cap = max(0, cap - awarded_today)
+                xp_awarded = min(raw_xp, remaining_cap)
+                if body.event_type == "card_review":
+                    activity.xp_from_cards += xp_awarded
+                    streak.today_reviews += body.count
+            elif body.event_type == "card_review":
                 streak.today_reviews += body.count
-            elif body.event_type == "lesson_complete":
-                xp_awarded = 20
-            elif body.event_type == "article_read":
-                xp_awarded = 15
 
         activity.xp += xp_awarded
         activity.cards += cards_delta
