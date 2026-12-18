@@ -92,6 +92,15 @@ class Settings(BaseSettings):
     trusted_proxy_ips_raw: str = Field(default="127.0.0.1,::1", alias="TRUSTED_PROXY_IPS")
     admin_emails_raw: str = Field(default="admin@kotoba.vn", alias="ADMIN_EMAILS")
 
+    # Course Roadmap & Timed Test Thresholds
+    n4_lesson_pass_score_pct: int = Field(default=70, alias="N4_LESSON_PASS_SCORE_PCT")
+    n4_station_pass_score_pct: int = Field(default=70, alias="N4_STATION_PASS_SCORE_PCT")
+    n4_default_daily_new_vocab_limit: int = Field(
+        default=20, alias="N4_DEFAULT_DAILY_NEW_VOCAB_LIMIT"
+    )
+    n4_max_daily_new_vocab_limit: int = Field(default=40, alias="N4_MAX_DAILY_NEW_VOCAB_LIMIT")
+    test_submit_grace_seconds: int = Field(default=30, alias="TEST_SUBMIT_GRACE_SECONDS")
+
     @property
     def cors_origins(self) -> list[str]:
         origins = [o.strip() for o in self.cors_origins_raw.split(",") if o.strip()]

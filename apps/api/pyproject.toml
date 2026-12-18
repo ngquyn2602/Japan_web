@@ -33,6 +33,10 @@ dependencies = [
   # Misc
   "httpx>=0.28",
   "tenacity>=9.0",
+  # Content parsing & HTML sanitization
+  "beautifulsoup4>=4.12",
+  "lxml>=5.3",
+  "nh3>=0.2.18",
 ]
 
 [project.optional-dependencies]
