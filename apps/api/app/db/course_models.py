@@ -44,6 +44,10 @@ class Course(Base):
     default_daily_new_vocab_limit: Mapped[int] = mapped_column(Integer, nullable=False, default=20)
     max_daily_new_vocab_limit: Mapped[int] = mapped_column(Integer, nullable=False, default=40)
     content_hash: Mapped[str] = mapped_column(String(64), nullable=False, default="")
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    published_by_user_id: Mapped[str | None] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=utc_now
     )
@@ -447,6 +451,12 @@ class TestAttempt(Base):
     new_questions_score: Mapped[float | None] = mapped_column(Float, nullable=True)
     seen_questions_score: Mapped[float | None] = mapped_column(Float, nullable=True)
     section_scores: Mapped[dict[str, Any]] = mapped_column(JSONB_TYPE, nullable=False, default=dict)
+    draft_answers_json: Mapped[dict[str, Any]] = mapped_column(
+        JSONB_TYPE, nullable=False, default=dict
+    )
+    graded_results_json: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSONB_TYPE, nullable=False, default=list
+    )
     passed: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
     client_event_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
 
@@ -508,4 +518,66 @@ class UserSeenQuestion(Base):
 
     __table_args__ = (
         Index("ix_user_seen_questions_user_first_seen", "user_id", "first_seen_at"),
+    )
+
+
+class LessonSubmission(Base):
+    """Idempotent submission record for a course lesson (keyed by client_event_id)."""
+
+    __tablename__ = "lesson_submissions"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    user_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    lesson_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("lessons.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    client_event_id: Mapped[str] = mapped_column(String(128), nullable=False)
+    score_pct: Mapped[float] = mapped_column(Float, nullable=False)
+    passed: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    xp_awarded: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    result_json: Mapped[dict[str, Any]] = mapped_column(JSONB_TYPE, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utc_now
+    )
+
+    __table_args__ = (
+        UniqueConstraint("client_event_id", name="uq_lesson_submissions_client_event_id"),
+        Index("ix_lesson_submissions_user_lesson", "user_id", "lesson_id", "created_at"),
+    )
+
+
+class PlacementAttempt(Base):
+    """Short server-graded placement diagnostic per course to unlock initial stations."""
+
+    __tablename__ = "placement_attempts"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    user_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    course_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("courses.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    questions_snapshot: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSONB_TYPE, nullable=False, default=list
+    )
+    started_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utc_now
+    )
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    status: Mapped[str] = mapped_column(String(24), nullable=False, default="in_progress")
+    score_pct: Mapped[float | None] = mapped_column(Float, nullable=True)
+    recommended_station_order: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    unlocked_station_orders: Mapped[list[int]] = mapped_column(
+        JSONB_TYPE, nullable=False, default=list
+    )
+    result_json: Mapped[dict[str, Any]] = mapped_column(JSONB_TYPE, nullable=False, default=dict)
+    client_event_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
+
+    __table_args__ = (
+        UniqueConstraint("client_event_id", name="uq_placement_attempts_client_event_id"),
+        Index("ix_placement_attempts_user_course", "user_id", "course_id", "started_at"),
     )

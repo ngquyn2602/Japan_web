@@ -239,6 +239,106 @@
         "title": "ApiResponse[AuthSessionPayload]",
         "type": "object"
       },
+      "ApiResponse_CourseMapPayload_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CourseMapPayload"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          },
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[CourseMapPayload]",
+        "type": "object"
+      },
+      "ApiResponse_CoursePublishPayload_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CoursePublishPayload"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          },
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[CoursePublishPayload]",
+        "type": "object"
+      },
+      "ApiResponse_CourseSettingsPayload_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CourseSettingsPayload"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          },
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[CourseSettingsPayload]",
+        "type": "object"
+      },
+      "ApiResponse_LessonDetailPayload_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/LessonDetailPayload"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          },
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[LessonDetailPayload]",
+        "type": "object"
+      },
+      "ApiResponse_LessonSubmitPayload_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/LessonSubmitPayload"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          },
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[LessonSubmitPayload]",
+        "type": "object"
+      },
       "ApiResponse_LogoutPayload_": {
         "properties": {
           "data": {
@@ -257,6 +357,46 @@
           "data"
         ],
         "title": "ApiResponse[LogoutPayload]",
+        "type": "object"
+      },
+      "ApiResponse_PlacementReportPayload_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PlacementReportPayload"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          },
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[PlacementReportPayload]",
+        "type": "object"
+      },
+      "ApiResponse_PlacementStartPayload_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PlacementStartPayload"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          },
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[PlacementStartPayload]",
         "type": "object"
       },
       "ApiResponse_PonStatePayload_": {
@@ -359,6 +499,26 @@
         "title": "ApiResponse[SrsQueuePayload]",
         "type": "object"
       },
+      "ApiResponse_StationDetailPayload_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/StationDetailPayload"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          },
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[StationDetailPayload]",
+        "type": "object"
+      },
       "ApiResponse_StreakSummaryPayload_": {
         "properties": {
           "data": {
@@ -377,6 +537,86 @@
           "data"
         ],
         "title": "ApiResponse[StreakSummaryPayload]",
+        "type": "object"
+      },
+      "ApiResponse_TestDraftSavePayload_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TestDraftSavePayload"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          },
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[TestDraftSavePayload]",
+        "type": "object"
+      },
+      "ApiResponse_TestOverviewPayload_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TestOverviewPayload"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          },
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[TestOverviewPayload]",
+        "type": "object"
+      },
+      "ApiResponse_TestReportPayload_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TestReportPayload"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          },
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[TestReportPayload]",
+        "type": "object"
+      },
+      "ApiResponse_TestStartPayload_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TestStartPayload"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          },
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[TestStartPayload]",
         "type": "object"
       },
       "ApiResponse_UserPublic_": {
@@ -461,6 +701,30 @@
           "data"
         ],
         "title": "ApiResponse[dict[str, str]]",
+        "type": "object"
+      },
+      "ApiResponse_list_CourseSummaryPayload__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/CourseSummaryPayload"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          },
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[list[CourseSummaryPayload]]",
         "type": "object"
       },
       "ApiResponse_list_VocabEntryPayload__": {
@@ -603,6 +867,263 @@
         "title": "AuthSessionPayload",
         "type": "object"
       },
+      "CourseMapPayload": {
+        "properties": {
+          "course": {
+            "$ref": "#/components/schemas/CourseSummaryPayload"
+          },
+          "courseCompletedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coursecompletedat"
+          },
+          "currentStationOrder": {
+            "title": "Currentstationorder",
+            "type": "integer"
+          },
+          "dailyNewVocabLimit": {
+            "title": "Dailynewvocablimit",
+            "type": "integer"
+          },
+          "placementStationOrder": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Placementstationorder"
+          },
+          "progressPercent": {
+            "title": "Progresspercent",
+            "type": "integer"
+          },
+          "stations": {
+            "items": {
+              "$ref": "#/components/schemas/MapStationPayload"
+            },
+            "title": "Stations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "course",
+          "dailyNewVocabLimit",
+          "currentStationOrder",
+          "progressPercent",
+          "stations"
+        ],
+        "title": "CourseMapPayload",
+        "type": "object"
+      },
+      "CoursePublishPayload": {
+        "properties": {
+          "publishedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publishedat"
+          },
+          "publishedByUserId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publishedbyuserid"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "status"
+        ],
+        "title": "CoursePublishPayload",
+        "type": "object"
+      },
+      "CourseSettingsPayload": {
+        "properties": {
+          "courseSlug": {
+            "title": "Courseslug",
+            "type": "string"
+          },
+          "dailyNewVocabLimit": {
+            "title": "Dailynewvocablimit",
+            "type": "integer"
+          },
+          "maxDailyNewVocabLimit": {
+            "title": "Maxdailynewvocablimit",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "courseSlug",
+          "dailyNewVocabLimit",
+          "maxDailyNewVocabLimit"
+        ],
+        "title": "CourseSettingsPayload",
+        "type": "object"
+      },
+      "CourseSettingsUpdateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "dailyNewVocabLimit": {
+            "maximum": 40.0,
+            "minimum": 1.0,
+            "title": "Dailynewvocablimit",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "dailyNewVocabLimit"
+        ],
+        "title": "CourseSettingsUpdateRequest",
+        "type": "object"
+      },
+      "CourseSummaryPayload": {
+        "properties": {
+          "completedDaysCount": {
+            "default": 0,
+            "title": "Completeddayscount",
+            "type": "integer"
+          },
+          "courseCompletedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coursecompletedat"
+          },
+          "currentStationOrder": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currentstationorder"
+          },
+          "dailyNewVocabLimit": {
+            "title": "Dailynewvocablimit",
+            "type": "integer"
+          },
+          "defaultDailyNewVocabLimit": {
+            "title": "Defaultdailynewvocablimit",
+            "type": "integer"
+          },
+          "descriptionVi": {
+            "title": "Descriptionvi",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "level": {
+            "title": "Level",
+            "type": "string"
+          },
+          "maxDailyNewVocabLimit": {
+            "title": "Maxdailynewvocablimit",
+            "type": "integer"
+          },
+          "placementStationOrder": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Placementstationorder"
+          },
+          "publishedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publishedat"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "stationCount": {
+            "title": "Stationcount",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "totalDays": {
+            "title": "Totaldays",
+            "type": "integer"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "level",
+          "title",
+          "descriptionVi",
+          "version",
+          "status",
+          "stationCount",
+          "totalDays",
+          "defaultDailyNewVocabLimit",
+          "maxDailyNewVocabLimit",
+          "dailyNewVocabLimit"
+        ],
+        "title": "CourseSummaryPayload",
+        "type": "object"
+      },
       "DailyActivityPayload": {
         "properties": {
           "articlesRead": {
@@ -724,6 +1245,51 @@
         "title": "ErrorReportStatusUpdate",
         "type": "object"
       },
+      "ExerciseAnswerSubmission": {
+        "additionalProperties": false,
+        "properties": {
+          "answerId": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answerid"
+          },
+          "questionKey": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Questionkey",
+            "type": "string"
+          },
+          "sequence": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sequence"
+          }
+        },
+        "required": [
+          "questionKey"
+        ],
+        "title": "ExerciseAnswerSubmission",
+        "type": "object"
+      },
       "ExerciseCheckRequest": {
         "properties": {
           "answer": {
@@ -820,6 +1386,94 @@
         "title": "ExerciseSessionRequest",
         "type": "object"
       },
+      "GradedQuestionResult": {
+        "properties": {
+          "correctAnswerId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correctanswerid"
+          },
+          "correctValue": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correctvalue"
+          },
+          "exerciseId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exerciseid"
+          },
+          "explanationVi": {
+            "default": "",
+            "title": "Explanationvi",
+            "type": "string"
+          },
+          "isCorrect": {
+            "title": "Iscorrect",
+            "type": "boolean"
+          },
+          "questionKey": {
+            "title": "Questionkey",
+            "type": "string"
+          },
+          "section": {
+            "default": "general",
+            "title": "Section",
+            "type": "string"
+          },
+          "selectedAnswerId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selectedanswerid"
+          },
+          "translationVi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translationvi"
+          },
+          "wasSeenBefore": {
+            "default": false,
+            "title": "Wasseenbefore",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "questionKey",
+          "isCorrect"
+        ],
+        "title": "GradedQuestionResult",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -833,6 +1487,585 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "LessonBlockPayload": {
+        "properties": {
+          "audioMode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audiomode"
+          },
+          "audioUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audiourl"
+          },
+          "bodyHtmlSanitized": {
+            "title": "Bodyhtmlsanitized",
+            "type": "string"
+          },
+          "bodyMd": {
+            "title": "Bodymd",
+            "type": "string"
+          },
+          "data": {
+            "additionalProperties": true,
+            "title": "Data",
+            "type": "object"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "order": {
+            "title": "Order",
+            "type": "integer"
+          },
+          "titleVi": {
+            "title": "Titlevi",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "order",
+          "type",
+          "titleVi",
+          "bodyMd",
+          "bodyHtmlSanitized"
+        ],
+        "title": "LessonBlockPayload",
+        "type": "object"
+      },
+      "LessonDetailPayload": {
+        "properties": {
+          "blocks": {
+            "items": {
+              "$ref": "#/components/schemas/LessonBlockPayload"
+            },
+            "title": "Blocks",
+            "type": "array"
+          },
+          "courseSlug": {
+            "title": "Courseslug",
+            "type": "string"
+          },
+          "dayNumber": {
+            "title": "Daynumber",
+            "type": "integer"
+          },
+          "estimatedMinutes": {
+            "title": "Estimatedminutes",
+            "type": "integer"
+          },
+          "exercises": {
+            "items": {
+              "$ref": "#/components/schemas/PublicExercisePayload"
+            },
+            "title": "Exercises",
+            "type": "array"
+          },
+          "grammar": {
+            "items": {
+              "$ref": "#/components/schemas/LessonGrammarItemPayload"
+            },
+            "title": "Grammar",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "isOptional": {
+            "title": "Isoptional",
+            "type": "boolean"
+          },
+          "kanji": {
+            "items": {
+              "$ref": "#/components/schemas/LessonKanjiItemPayload"
+            },
+            "title": "Kanji",
+            "type": "array"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "linkedTestSlug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Linkedtestslug"
+          },
+          "objectiveVi": {
+            "title": "Objectivevi",
+            "type": "string"
+          },
+          "order": {
+            "title": "Order",
+            "type": "integer"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "stationOrder": {
+            "title": "Stationorder",
+            "type": "integer"
+          },
+          "stationSlug": {
+            "title": "Stationslug",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "completed",
+              "unlocked",
+              "locked"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "titleVi": {
+            "title": "Titlevi",
+            "type": "string"
+          },
+          "vocabulary": {
+            "items": {
+              "$ref": "#/components/schemas/LessonVocabItemPayload"
+            },
+            "title": "Vocabulary",
+            "type": "array"
+          }
+        },
+        "required": [
+          "courseSlug",
+          "stationSlug",
+          "stationOrder",
+          "id",
+          "slug",
+          "dayNumber",
+          "order",
+          "titleVi",
+          "objectiveVi",
+          "estimatedMinutes",
+          "kind",
+          "isOptional",
+          "status",
+          "blocks",
+          "vocabulary",
+          "kanji",
+          "grammar",
+          "exercises"
+        ],
+        "title": "LessonDetailPayload",
+        "type": "object"
+      },
+      "LessonGrammarItemPayload": {
+        "properties": {
+          "commonMistakesVi": {
+            "title": "Commonmistakesvi",
+            "type": "string"
+          },
+          "connectionRules": {
+            "title": "Connectionrules",
+            "type": "string"
+          },
+          "exampleFuriganaJson": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Examplefuriganajson"
+          },
+          "exampleJa": {
+            "title": "Exampleja",
+            "type": "string"
+          },
+          "exampleVi": {
+            "title": "Examplevi",
+            "type": "string"
+          },
+          "formula": {
+            "title": "Formula",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "meaningVi": {
+            "title": "Meaningvi",
+            "type": "string"
+          },
+          "nuanceVi": {
+            "title": "Nuancevi",
+            "type": "string"
+          },
+          "pattern": {
+            "title": "Pattern",
+            "type": "string"
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug"
+          }
+        },
+        "required": [
+          "id",
+          "pattern",
+          "formula",
+          "meaningVi",
+          "connectionRules",
+          "nuanceVi",
+          "commonMistakesVi",
+          "exampleJa",
+          "exampleVi"
+        ],
+        "title": "LessonGrammarItemPayload",
+        "type": "object"
+      },
+      "LessonKanjiItemPayload": {
+        "properties": {
+          "examples": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Examples",
+            "type": "array"
+          },
+          "hanViet": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Hanviet",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "isCore": {
+            "title": "Iscore",
+            "type": "boolean"
+          },
+          "kunyomi": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Kunyomi",
+            "type": "array"
+          },
+          "literal": {
+            "title": "Literal",
+            "type": "string"
+          },
+          "meaningVi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meaningvi"
+          },
+          "onyomi": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Onyomi",
+            "type": "array"
+          },
+          "reviewed": {
+            "title": "Reviewed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "literal",
+          "isCore",
+          "onyomi",
+          "kunyomi",
+          "hanViet",
+          "examples",
+          "reviewed"
+        ],
+        "title": "LessonKanjiItemPayload",
+        "type": "object"
+      },
+      "LessonSubmitPayload": {
+        "properties": {
+          "correctCount": {
+            "title": "Correctcount",
+            "type": "integer"
+          },
+          "courseCompleted": {
+            "title": "Coursecompleted",
+            "type": "boolean"
+          },
+          "deduplicated": {
+            "title": "Deduplicated",
+            "type": "boolean"
+          },
+          "lessonSlug": {
+            "title": "Lessonslug",
+            "type": "string"
+          },
+          "passThresholdPct": {
+            "title": "Passthresholdpct",
+            "type": "integer"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/GradedQuestionResult"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "scorePct": {
+            "title": "Scorepct",
+            "type": "number"
+          },
+          "srsEnqueuedCount": {
+            "title": "Srsenqueuedcount",
+            "type": "integer"
+          },
+          "srsSkippedByLimit": {
+            "title": "Srsskippedbylimit",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "completed",
+              "unlocked",
+              "locked"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "streak": {
+            "$ref": "#/components/schemas/StreakSummaryPayload"
+          },
+          "totalCount": {
+            "title": "Totalcount",
+            "type": "integer"
+          },
+          "unlockedLessonSlugs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unlockedlessonslugs",
+            "type": "array"
+          },
+          "unlockedStationSlugs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unlockedstationslugs",
+            "type": "array"
+          },
+          "xpAwarded": {
+            "title": "Xpawarded",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "deduplicated",
+          "lessonSlug",
+          "status",
+          "scorePct",
+          "passed",
+          "passThresholdPct",
+          "correctCount",
+          "totalCount",
+          "xpAwarded",
+          "srsEnqueuedCount",
+          "srsSkippedByLimit",
+          "courseCompleted",
+          "streak"
+        ],
+        "title": "LessonSubmitPayload",
+        "type": "object"
+      },
+      "LessonSubmitRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/ExerciseAnswerSubmission"
+            },
+            "maxItems": 200,
+            "title": "Answers",
+            "type": "array"
+          },
+          "clientEventId": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Clienteventid",
+            "type": "string"
+          },
+          "durationSeconds": {
+            "default": 0,
+            "maximum": 14400.0,
+            "minimum": 0.0,
+            "title": "Durationseconds",
+            "type": "integer"
+          },
+          "selfReportData": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selfreportdata"
+          }
+        },
+        "required": [
+          "clientEventId"
+        ],
+        "title": "LessonSubmitRequest",
+        "type": "object"
+      },
+      "LessonVocabItemPayload": {
+        "properties": {
+          "exampleJa": {
+            "title": "Exampleja",
+            "type": "string"
+          },
+          "exampleVi": {
+            "title": "Examplevi",
+            "type": "string"
+          },
+          "hanViet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hanviet"
+          },
+          "inSrsQueue": {
+            "default": false,
+            "title": "Insrsqueue",
+            "type": "boolean"
+          },
+          "isExtra": {
+            "title": "Isextra",
+            "type": "boolean"
+          },
+          "isReviewWord": {
+            "title": "Isreviewword",
+            "type": "boolean"
+          },
+          "jlptLevel": {
+            "title": "Jlptlevel",
+            "type": "string"
+          },
+          "meaningVi": {
+            "title": "Meaningvi",
+            "type": "string"
+          },
+          "partOfSpeech": {
+            "title": "Partofspeech",
+            "type": "string"
+          },
+          "reading": {
+            "title": "Reading",
+            "type": "string"
+          },
+          "topicGroup": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topicgroup"
+          },
+          "vocabId": {
+            "title": "Vocabid",
+            "type": "string"
+          },
+          "word": {
+            "title": "Word",
+            "type": "string"
+          }
+        },
+        "required": [
+          "vocabId",
+          "word",
+          "reading",
+          "meaningVi",
+          "jlptLevel",
+          "partOfSpeech",
+          "exampleJa",
+          "exampleVi",
+          "isExtra",
+          "isReviewWord"
+        ],
+        "title": "LessonVocabItemPayload",
+        "type": "object"
+      },
       "LogoutPayload": {
         "properties": {
           "loggedOut": {
@@ -844,6 +2077,195 @@
           "loggedOut"
         ],
         "title": "LogoutPayload",
+        "type": "object"
+      },
+      "MapStationLessonPayload": {
+        "properties": {
+          "dayNumber": {
+            "title": "Daynumber",
+            "type": "integer"
+          },
+          "estimatedMinutes": {
+            "title": "Estimatedminutes",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "isOptional": {
+            "title": "Isoptional",
+            "type": "boolean"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "linkedTestSlug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Linkedtestslug"
+          },
+          "order": {
+            "title": "Order",
+            "type": "integer"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "completed",
+              "unlocked",
+              "locked"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "titleVi": {
+            "title": "Titlevi",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "order",
+          "dayNumber",
+          "titleVi",
+          "kind",
+          "isOptional",
+          "status",
+          "estimatedMinutes"
+        ],
+        "title": "MapStationLessonPayload",
+        "type": "object"
+      },
+      "MapStationPayload": {
+        "properties": {
+          "bestQuizScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bestquizscore"
+          },
+          "completedLessonsCount": {
+            "default": 0,
+            "title": "Completedlessonscount",
+            "type": "integer"
+          },
+          "gateMode": {
+            "default": "score",
+            "title": "Gatemode",
+            "type": "string"
+          },
+          "gateTestSlug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gatetestslug"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "lessons": {
+            "items": {
+              "$ref": "#/components/schemas/MapStationLessonPayload"
+            },
+            "title": "Lessons",
+            "type": "array"
+          },
+          "order": {
+            "title": "Order",
+            "type": "integer"
+          },
+          "passScore": {
+            "default": 70,
+            "title": "Passscore",
+            "type": "integer"
+          },
+          "phaseLabel": {
+            "title": "Phaselabel",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "completed",
+              "current",
+              "upcoming",
+              "locked"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summaryVi": {
+            "title": "Summaryvi",
+            "type": "string"
+          },
+          "titleVi": {
+            "title": "Titlevi",
+            "type": "string"
+          },
+          "totalLessonsCount": {
+            "default": 0,
+            "title": "Totallessonscount",
+            "type": "integer"
+          },
+          "unlockedVia": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unlockedvia"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "order",
+          "titleVi",
+          "summaryVi",
+          "phaseLabel",
+          "status"
+        ],
+        "title": "MapStationPayload",
         "type": "object"
       },
       "NotebookWordCreateRequest": {
@@ -952,6 +2374,144 @@
           }
         },
         "title": "NotebookWordPatchRequest",
+        "type": "object"
+      },
+      "PlacementReportPayload": {
+        "properties": {
+          "correctCount": {
+            "title": "Correctcount",
+            "type": "integer"
+          },
+          "courseSlug": {
+            "title": "Courseslug",
+            "type": "string"
+          },
+          "deduplicated": {
+            "title": "Deduplicated",
+            "type": "boolean"
+          },
+          "placementAttemptId": {
+            "title": "Placementattemptid",
+            "type": "string"
+          },
+          "recommendedStationOrder": {
+            "title": "Recommendedstationorder",
+            "type": "integer"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/GradedQuestionResult"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "scorePct": {
+            "title": "Scorepct",
+            "type": "number"
+          },
+          "totalCount": {
+            "title": "Totalcount",
+            "type": "integer"
+          },
+          "unlockedStationOrders": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Unlockedstationorders",
+            "type": "array"
+          }
+        },
+        "required": [
+          "placementAttemptId",
+          "courseSlug",
+          "deduplicated",
+          "scorePct",
+          "correctCount",
+          "totalCount",
+          "recommendedStationOrder",
+          "unlockedStationOrders",
+          "results"
+        ],
+        "title": "PlacementReportPayload",
+        "type": "object"
+      },
+      "PlacementStartPayload": {
+        "properties": {
+          "courseSlug": {
+            "title": "Courseslug",
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "title": "Expiresat",
+            "type": "string"
+          },
+          "placementAttemptId": {
+            "title": "Placementattemptid",
+            "type": "string"
+          },
+          "questionCount": {
+            "title": "Questioncount",
+            "type": "integer"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/TestQuestionPublicPayload"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "remainingSeconds": {
+            "title": "Remainingseconds",
+            "type": "integer"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "title": "Startedat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "placementAttemptId",
+          "courseSlug",
+          "startedAt",
+          "expiresAt",
+          "remainingSeconds",
+          "questionCount",
+          "questions"
+        ],
+        "title": "PlacementStartPayload",
+        "type": "object"
+      },
+      "PlacementSubmitRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/ExerciseAnswerSubmission"
+            },
+            "maxItems": 100,
+            "title": "Answers",
+            "type": "array"
+          },
+          "clientEventId": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Clienteventid",
+            "type": "string"
+          },
+          "placementAttemptId": {
+            "maxLength": 36,
+            "minLength": 1,
+            "title": "Placementattemptid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "placementAttemptId",
+          "clientEventId"
+        ],
+        "title": "PlacementSubmitRequest",
         "type": "object"
       },
       "PonDialogPayload": {
@@ -1169,6 +2729,150 @@
           "equippedBySlot"
         ],
         "title": "PonStatePayload",
+        "type": "object"
+      },
+      "PublicExerciseChoice": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ],
+        "title": "PublicExerciseChoice",
+        "type": "object"
+      },
+      "PublicExercisePayload": {
+        "description": "Learner-facing exercise payload (strictly omits answer, explanation, and translation).",
+        "properties": {
+          "audioMode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audiomode"
+          },
+          "audioTranscript": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audiotranscript"
+          },
+          "audioUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audiourl"
+          },
+          "bodyText": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bodytext"
+          },
+          "choices": {
+            "items": {
+              "$ref": "#/components/schemas/PublicExerciseChoice"
+            },
+            "title": "Choices",
+            "type": "array"
+          },
+          "difficulty": {
+            "title": "Difficulty",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "jlptKind": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Jlptkind"
+          },
+          "order": {
+            "title": "Order",
+            "type": "integer"
+          },
+          "pieces": {
+            "items": {
+              "$ref": "#/components/schemas/PublicExerciseChoice"
+            },
+            "title": "Pieces",
+            "type": "array"
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "starPosition": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starposition"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "order",
+          "type",
+          "prompt",
+          "difficulty"
+        ],
+        "title": "PublicExercisePayload",
         "type": "object"
       },
       "QuizAnswerRequest": {
@@ -1410,6 +3114,34 @@
         "title": "ReviewItemResultPayload",
         "type": "object"
       },
+      "SectionScorePayload": {
+        "properties": {
+          "correct": {
+            "title": "Correct",
+            "type": "integer"
+          },
+          "scorePct": {
+            "title": "Scorepct",
+            "type": "number"
+          },
+          "section": {
+            "title": "Section",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "section",
+          "correct",
+          "total",
+          "scorePct"
+        ],
+        "title": "SectionScorePayload",
+        "type": "object"
+      },
       "SendOtpPayload": {
         "properties": {
           "message": {
@@ -1622,6 +3354,33 @@
         "title": "SrsReviewRequest",
         "type": "object"
       },
+      "StationDetailPayload": {
+        "properties": {
+          "courseSlug": {
+            "title": "Courseslug",
+            "type": "string"
+          },
+          "gateTest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TestOverviewPayload"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "station": {
+            "$ref": "#/components/schemas/MapStationPayload"
+          }
+        },
+        "required": [
+          "courseSlug",
+          "station"
+        ],
+        "title": "StationDetailPayload",
+        "type": "object"
+      },
       "StreakSummaryPayload": {
         "properties": {
           "checkedInToday": {
@@ -1778,6 +3537,621 @@
           "level"
         ],
         "title": "SurveyRequest",
+        "type": "object"
+      },
+      "TestDraftSavePayload": {
+        "properties": {
+          "attemptId": {
+            "title": "Attemptid",
+            "type": "string"
+          },
+          "remainingSeconds": {
+            "title": "Remainingseconds",
+            "type": "integer"
+          },
+          "savedCount": {
+            "title": "Savedcount",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "attemptId",
+          "savedCount",
+          "remainingSeconds"
+        ],
+        "title": "TestDraftSavePayload",
+        "type": "object"
+      },
+      "TestDraftSaveRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "additionalProperties": true,
+            "title": "Answers",
+            "type": "object"
+          },
+          "attemptId": {
+            "maxLength": 36,
+            "minLength": 1,
+            "title": "Attemptid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "attemptId"
+        ],
+        "title": "TestDraftSaveRequest",
+        "type": "object"
+      },
+      "TestOverviewPayload": {
+        "properties": {
+          "activeAttemptId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activeattemptid"
+          },
+          "activeExpiresAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activeexpiresat"
+          },
+          "attemptCount": {
+            "default": 0,
+            "title": "Attemptcount",
+            "type": "integer"
+          },
+          "bestScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bestscore"
+          },
+          "dayNumber": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daynumber"
+          },
+          "durationMinutes": {
+            "title": "Durationminutes",
+            "type": "integer"
+          },
+          "gateMode": {
+            "title": "Gatemode",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "isStationGate": {
+            "title": "Isstationgate",
+            "type": "boolean"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "latestAttemptId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latestattemptid"
+          },
+          "latestPassed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latestpassed"
+          },
+          "passScore": {
+            "title": "Passscore",
+            "type": "integer"
+          },
+          "questionCount": {
+            "title": "Questioncount",
+            "type": "integer"
+          },
+          "sections": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Sections",
+            "type": "array"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "stationSlug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stationslug"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "kind",
+          "isStationGate",
+          "gateMode",
+          "durationMinutes",
+          "passScore",
+          "sections",
+          "questionCount"
+        ],
+        "title": "TestOverviewPayload",
+        "type": "object"
+      },
+      "TestQuestionPublicPayload": {
+        "description": "Server-generated or shuffled static question (strictly omits answers/explanations).",
+        "properties": {
+          "audioMode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audiomode"
+          },
+          "audioTranscript": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audiotranscript"
+          },
+          "audioUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audiourl"
+          },
+          "bodyText": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bodytext"
+          },
+          "choices": {
+            "items": {
+              "$ref": "#/components/schemas/PublicExerciseChoice"
+            },
+            "title": "Choices",
+            "type": "array"
+          },
+          "exerciseId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exerciseid"
+          },
+          "jlptKind": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Jlptkind"
+          },
+          "order": {
+            "title": "Order",
+            "type": "integer"
+          },
+          "pieces": {
+            "items": {
+              "$ref": "#/components/schemas/PublicExerciseChoice"
+            },
+            "title": "Pieces",
+            "type": "array"
+          },
+          "points": {
+            "default": 1,
+            "title": "Points",
+            "type": "integer"
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          },
+          "questionKey": {
+            "title": "Questionkey",
+            "type": "string"
+          },
+          "section": {
+            "title": "Section",
+            "type": "string"
+          },
+          "starPosition": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starposition"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          },
+          "wasSeenBefore": {
+            "default": false,
+            "title": "Wasseenbefore",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "order",
+          "section",
+          "questionKey",
+          "type",
+          "prompt"
+        ],
+        "title": "TestQuestionPublicPayload",
+        "type": "object"
+      },
+      "TestReportPayload": {
+        "properties": {
+          "attemptId": {
+            "title": "Attemptid",
+            "type": "string"
+          },
+          "correctCount": {
+            "title": "Correctcount",
+            "type": "integer"
+          },
+          "courseCompleted": {
+            "default": false,
+            "title": "Coursecompleted",
+            "type": "boolean"
+          },
+          "courseSlug": {
+            "title": "Courseslug",
+            "type": "string"
+          },
+          "deduplicated": {
+            "title": "Deduplicated",
+            "type": "boolean"
+          },
+          "gateMode": {
+            "title": "Gatemode",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "newQuestionsCount": {
+            "default": 0,
+            "title": "Newquestionscount",
+            "type": "integer"
+          },
+          "newQuestionsScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Newquestionsscore"
+          },
+          "passScore": {
+            "title": "Passscore",
+            "type": "integer"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/GradedQuestionResult"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "scorePct": {
+            "title": "Scorepct",
+            "type": "number"
+          },
+          "sectionScores": {
+            "items": {
+              "$ref": "#/components/schemas/SectionScorePayload"
+            },
+            "title": "Sectionscores",
+            "type": "array"
+          },
+          "seenQuestionsCount": {
+            "default": 0,
+            "title": "Seenquestionscount",
+            "type": "integer"
+          },
+          "seenQuestionsScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seenquestionsscore"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "title": "Startedat",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "streak": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StreakSummaryPayload"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "submittedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submittedat"
+          },
+          "testSlug": {
+            "title": "Testslug",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "totalCount": {
+            "title": "Totalcount",
+            "type": "integer"
+          },
+          "unlockedStationSlugs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unlockedstationslugs",
+            "type": "array"
+          },
+          "xpAwarded": {
+            "default": 0,
+            "title": "Xpawarded",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "attemptId",
+          "courseSlug",
+          "testSlug",
+          "title",
+          "kind",
+          "gateMode",
+          "status",
+          "passed",
+          "deduplicated",
+          "scorePct",
+          "passScore",
+          "correctCount",
+          "totalCount",
+          "startedAt"
+        ],
+        "title": "TestReportPayload",
+        "type": "object"
+      },
+      "TestStartPayload": {
+        "properties": {
+          "attemptId": {
+            "title": "Attemptid",
+            "type": "string"
+          },
+          "courseSlug": {
+            "title": "Courseslug",
+            "type": "string"
+          },
+          "draftAnswers": {
+            "additionalProperties": true,
+            "title": "Draftanswers",
+            "type": "object"
+          },
+          "durationMinutes": {
+            "title": "Durationminutes",
+            "type": "integer"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "title": "Expiresat",
+            "type": "string"
+          },
+          "gateMode": {
+            "title": "Gatemode",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "passScore": {
+            "title": "Passscore",
+            "type": "integer"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/TestQuestionPublicPayload"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "remainingSeconds": {
+            "title": "Remainingseconds",
+            "type": "integer"
+          },
+          "resumed": {
+            "title": "Resumed",
+            "type": "boolean"
+          },
+          "serverNow": {
+            "format": "date-time",
+            "title": "Servernow",
+            "type": "string"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "title": "Startedat",
+            "type": "string"
+          },
+          "testSlug": {
+            "title": "Testslug",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "attemptId",
+          "courseSlug",
+          "testSlug",
+          "title",
+          "kind",
+          "gateMode",
+          "passScore",
+          "durationMinutes",
+          "startedAt",
+          "expiresAt",
+          "remainingSeconds",
+          "serverNow",
+          "resumed",
+          "questions"
+        ],
+        "title": "TestStartPayload",
+        "type": "object"
+      },
+      "TestSubmitRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/ExerciseAnswerSubmission"
+            },
+            "maxItems": 300,
+            "title": "Answers",
+            "type": "array"
+          },
+          "attemptId": {
+            "maxLength": 36,
+            "minLength": 1,
+            "title": "Attemptid",
+            "type": "string"
+          },
+          "clientEventId": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Clienteventid",
+            "type": "string"
+          },
+          "durationSeconds": {
+            "default": 0,
+            "maximum": 18000.0,
+            "minimum": 0.0,
+            "title": "Durationseconds",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "attemptId",
+          "clientEventId"
+        ],
+        "title": "TestSubmitRequest",
         "type": "object"
       },
       "TimezoneUpdateRequest": {
@@ -2306,6 +4680,90 @@
         ]
       }
     },
+    "/api/v1/admin/courses/{slug}/publish": {
+      "post": {
+        "operationId": "admin_publish_course_api_v1_admin_courses__slug__publish_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_CoursePublishPayload_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Xuất bản khóa học để hiển thị cho người học (Chỉ Admin)",
+        "tags": [
+          "Admin Courses"
+        ]
+      }
+    },
+    "/api/v1/admin/courses/{slug}/unpublish": {
+      "post": {
+        "operationId": "admin_unpublish_course_api_v1_admin_courses__slug__unpublish_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_CoursePublishPayload_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Đưa khóa học về trạng thái nháp draft (Chỉ Admin)",
+        "tags": [
+          "Admin Courses"
+        ]
+      }
+    },
     "/api/v1/ai/explain-answer": {
       "post": {
         "operationId": "explain_answer_api_v1_ai_explain_answer_post",
@@ -2557,6 +5015,731 @@
         "summary": "Xác thực OTP và tạo phiên đăng nhập",
         "tags": [
           "Auth"
+        ]
+      }
+    },
+    "/api/v1/courses": {
+      "get": {
+        "operationId": "list_courses_api_v1_courses_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "preview",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Preview",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_list_CourseSummaryPayload__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Danh sách khóa học đã xuất bản (admin có thể dùng preview=true để xem bản draft)",
+        "tags": [
+          "Courses"
+        ]
+      }
+    },
+    "/api/v1/courses/{slug}/lessons/{lesson_slug}": {
+      "get": {
+        "operationId": "get_lesson_detail_api_v1_courses__slug__lessons__lesson_slug__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "lesson_slug",
+            "required": true,
+            "schema": {
+              "title": "Lesson Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "preview",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Preview",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_LessonDetailPayload_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Nội dung bài học và bài tập đã xáo trộn lựa chọn (không kèm đáp án)",
+        "tags": [
+          "Courses"
+        ]
+      }
+    },
+    "/api/v1/courses/{slug}/lessons/{lesson_slug}/submit": {
+      "post": {
+        "operationId": "submit_lesson_api_v1_courses__slug__lessons__lesson_slug__submit_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "lesson_slug",
+            "required": true,
+            "schema": {
+              "title": "Lesson Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LessonSubmitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_LessonSubmitPayload_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Nộp bài học: chấm điểm ở server, mở khóa tuần tự, cộng XP/chuỗi ngày & nạp từ chính vào F3 SRS",
+        "tags": [
+          "Courses"
+        ]
+      }
+    },
+    "/api/v1/courses/{slug}/map": {
+      "get": {
+        "operationId": "get_course_map_api_v1_courses__slug__map_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "preview",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Preview",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_CourseMapPayload_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Bản đồ chặng đường và tiến độ từng ngày của khóa học",
+        "tags": [
+          "Courses"
+        ]
+      }
+    },
+    "/api/v1/courses/{slug}/placement": {
+      "post": {
+        "operationId": "start_placement_api_v1_courses__slug__placement_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PlacementStartPayload_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Bắt đầu bài đánh giá đầu vào rút gọn cho khóa học",
+        "tags": [
+          "Courses"
+        ]
+      }
+    },
+    "/api/v1/courses/{slug}/placement/submit": {
+      "post": {
+        "operationId": "submit_placement_api_v1_courses__slug__placement_submit_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlacementSubmitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PlacementReportPayload_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Nộp bài placement để gợi ý và mở khóa chặng xuất phát phù hợp",
+        "tags": [
+          "Courses"
+        ]
+      }
+    },
+    "/api/v1/courses/{slug}/settings": {
+      "patch": {
+        "operationId": "update_course_settings_api_v1_courses__slug__settings_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CourseSettingsUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_CourseSettingsPayload_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cập nhật giới hạn thẻ từ mới mỗi ngày theo khóa học",
+        "tags": [
+          "Courses"
+        ]
+      }
+    },
+    "/api/v1/courses/{slug}/stations/{station_slug}": {
+      "get": {
+        "operationId": "get_station_detail_api_v1_courses__slug__stations__station_slug__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "station_slug",
+            "required": true,
+            "schema": {
+              "title": "Station Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "preview",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Preview",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_StationDetailPayload_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Chi tiết một chặng trong khóa học kèm danh sách bài và bài kiểm tra chốt chặng",
+        "tags": [
+          "Courses"
+        ]
+      }
+    },
+    "/api/v1/courses/{slug}/tests/{test_slug}": {
+      "get": {
+        "operationId": "get_test_overview_api_v1_courses__slug__tests__test_slug__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "test_slug",
+            "required": true,
+            "schema": {
+              "title": "Test Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "preview",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Preview",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_TestOverviewPayload_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Thông tin tổng quan bài kiểm tra trong khóa học (không kèm câu hỏi/đáp án)",
+        "tags": [
+          "Courses"
+        ]
+      }
+    },
+    "/api/v1/courses/{slug}/tests/{test_slug}/draft": {
+      "patch": {
+        "operationId": "save_test_draft_api_v1_courses__slug__tests__test_slug__draft_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "test_slug",
+            "required": true,
+            "schema": {
+              "title": "Test Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestDraftSaveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_TestDraftSavePayload_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lưu nháp đáp án đang chọn để không mất tiến độ khi thoát giữa chừng",
+        "tags": [
+          "Courses"
+        ]
+      }
+    },
+    "/api/v1/courses/{slug}/tests/{test_slug}/report": {
+      "get": {
+        "operationId": "get_test_report_api_v1_courses__slug__tests__test_slug__report_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "test_slug",
+            "required": true,
+            "schema": {
+              "title": "Test Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "attempt_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Attempt Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_TestReportPayload_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Xem báo cáo điểm theo phần và tách câu mới/đã gặp sau khi đã nộp bài",
+        "tags": [
+          "Courses"
+        ]
+      }
+    },
+    "/api/v1/courses/{slug}/tests/{test_slug}/start": {
+      "post": {
+        "operationId": "start_test_api_v1_courses__slug__tests__test_slug__start_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "test_slug",
+            "required": true,
+            "schema": {
+              "title": "Test Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_TestStartPayload_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Bắt đầu hoặc tiếp tục lượt thi tính giờ theo đồng hồ máy chủ (xáo trộn & sinh câu 0/1/2 động)",
+        "tags": [
+          "Courses"
+        ]
+      }
+    },
+    "/api/v1/courses/{slug}/tests/{test_slug}/submit": {
+      "post": {
+        "operationId": "submit_test_api_v1_courses__slug__tests__test_slug__submit_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "test_slug",
+            "required": true,
+            "schema": {
+              "title": "Test Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestSubmitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_TestReportPayload_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Nộp bài kiểm tra: kiểm tra hạn giờ server, chấm điểm, tách câu mới/đã gặp và mở khóa chặng",
+        "tags": [
+          "Courses"
         ]
       }
     },

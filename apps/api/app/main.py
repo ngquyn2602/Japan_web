@@ -13,6 +13,7 @@ from app.middleware.request_id import RequestIdMiddleware
 from app.routes import (
     ai,
     auth,
+    courses,
     curriculum,
     health,
     lessons,
@@ -74,6 +75,8 @@ def create_app(settings_override: Settings | None = None) -> FastAPI:
     application.include_router(streak.router)
     application.include_router(vocab.router)
     application.include_router(pon.router)
+    application.include_router(courses.router)
+    application.include_router(courses.admin_router)
 
     return application
 
