@@ -96,6 +96,11 @@
           "streak": {
             "$ref": "#/components/schemas/StreakSummaryPayload"
           },
+          "streakBackfillIgnored": {
+            "default": false,
+            "title": "Streakbackfillignored",
+            "type": "boolean"
+          },
           "xpAwarded": {
             "title": "Xpawarded",
             "type": "integer"

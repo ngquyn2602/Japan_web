@@ -468,8 +468,16 @@ class VocabSrsService:
         results: list[ReviewItemResultPayload] = []
         dedup_count = 0
         new_logs_count = 0
+        recent_logs_count = 0
+        stale_logs_count = 0
         total_duration_ms = 0
-        first_new_client_event_id: str | None = None
+        recent_duration_ms = 0
+        stale_duration_ms = 0
+        first_recent_event_id: str | None = None
+        first_recent_ts: datetime | None = None
+        first_stale_event_id: str | None = None
+        first_stale_ts: datetime | None = None
+        cutoff_48h = server_now - timedelta(hours=48)
 
         for idx, item in enumerate(body.items):
             existing_log = self.db.scalar(
@@ -562,8 +570,18 @@ class VocabSrsService:
             self.db.add(log)
             new_logs_count += 1
             total_duration_ms += item.duration_ms
-            if first_new_client_event_id is None:
-                first_new_client_event_id = item.client_event_id
+            if reviewed_ts >= cutoff_48h:
+                recent_logs_count += 1
+                recent_duration_ms += item.duration_ms
+                if first_recent_event_id is None:
+                    first_recent_event_id = item.client_event_id
+                    first_recent_ts = reviewed_ts
+            else:
+                stale_logs_count += 1
+                stale_duration_ms += item.duration_ms
+                if first_stale_event_id is None:
+                    first_stale_event_id = item.client_event_id
+                    first_stale_ts = reviewed_ts
 
             results.append(
                 ReviewItemResultPayload(
@@ -583,20 +601,33 @@ class VocabSrsService:
 
         self.db.flush()
 
-        if new_logs_count > 0 and first_new_client_event_id is not None:
+        streak_summary = self.streaks.get_streak(user, now=server_now)
+        if stale_logs_count > 0 and first_stale_event_id is not None:
             event_res = self.streaks.record_activity_event(
                 user,
                 ActivityEventRequest(
-                    client_event_id=f"srs-reviews:{first_new_client_event_id}",
+                    client_event_id=f"srs-reviews-stale:{first_stale_event_id}",
                     event_type="card_review",
-                    count=new_logs_count,
-                    duration_seconds=round(total_duration_ms / 1000),
+                    occurred_at=first_stale_ts,
+                    count=stale_logs_count,
+                    duration_seconds=round(stale_duration_ms / 1000),
                 ),
                 now=server_now,
             )
             streak_summary = event_res.streak
-        else:
-            streak_summary = self.streaks.get_streak(user, now=server_now)
+        if recent_logs_count > 0 and first_recent_event_id is not None:
+            event_res = self.streaks.record_activity_event(
+                user,
+                ActivityEventRequest(
+                    client_event_id=f"srs-reviews:{first_recent_event_id}",
+                    event_type="card_review",
+                    occurred_at=first_recent_ts,
+                    count=recent_logs_count,
+                    duration_seconds=round(recent_duration_ms / 1000),
+                ),
+                now=server_now,
+            )
+            streak_summary = event_res.streak
 
         return ReviewBatchResultPayload(
             processed=new_logs_count,

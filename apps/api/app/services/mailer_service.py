@@ -117,7 +117,10 @@ class MailerService:
                 }
             },
         )
-        if self.settings.app_env.strip().lower() == "development":
+        if (
+            self.settings.app_env.strip().lower() == "development"
+            and not self.settings.is_production
+        ):
             hint_path = Path(REPO_ROOT) / "apps" / "api" / ".data" / "dev_otp_hint.txt"
             hint_path.parent.mkdir(parents=True, exist_ok=True)
             hint_path.write_text(f"{email}: {code}\n", encoding="utf-8")

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { getServerUser } from "@/lib/auth/server";
+import { createServerApiClient } from "@jpan/api-client";
+import { getApiCookieHeaderFromStore, getServerUser } from "@/lib/auth/server";
 import {
   recordUserActivity,
   summarizeUserProgress,
@@ -123,5 +124,31 @@ export async function POST(request: Request) {
   });
 
   const summary = summarizeUserProgress(updated, user.dailyGoalMinutes ?? 20);
-  return NextResponse.json({ ok: true, summary });
+
+  let streakEventResult: unknown = null;
+  if (completedLessonId || completedArticleId) {
+    try {
+      const cookieHeader = await getApiCookieHeaderFromStore();
+      const apiClient = createServerApiClient({ cookieHeader });
+      const eventRes = await apiClient.POST("/api/v1/activity/events", {
+        body: {
+          clientEventId: completedLessonId
+            ? `web-lesson:${completedLessonId}:${Date.now()}`
+            : `web-article:${completedArticleId}:${Date.now()}`,
+          eventType: completedLessonId ? "lesson_complete" : "article_read",
+          count: 1,
+          durationSeconds,
+          targetId: completedLessonId ?? completedArticleId,
+        },
+      });
+      if (eventRes.response.ok && eventRes.data?.ok) {
+        streakEventResult = eventRes.data.data;
+        summary.streakDays = eventRes.data.data.streak.current;
+      }
+    } catch {
+      // Non-fatal bridge fallback while remaining progress routes migrate in Phase 2.3
+    }
+  }
+
+  return NextResponse.json({ ok: true, summary, streakEvent: streakEventResult });
 }

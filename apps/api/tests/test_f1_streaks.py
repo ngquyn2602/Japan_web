@@ -5,7 +5,10 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from unittest.mock import patch
 
+import pytest
 from app.core.config import Settings
+from app.core.errors import AppError
+from app.db.f1_models import DailyActivity
 from app.db.models import User
 from app.db.session import get_session_factory
 from app.middleware.rate_limit import rate_limiter
@@ -249,3 +252,126 @@ def test_f1_streak_boundaries_freezes_and_resets(
         )
         assert r_l2.streak.current == r_l1.streak.current + 1
         assert r_l3.streak.current == r_l2.streak.current + 1
+
+
+def test_f1_occurred_at_48h_backfill_cap_and_7day_timezone_cooldown(
+    client: TestClient, test_settings: Settings
+) -> None:
+    user_id = _login_user(client, "guardrails@kotoba.vn")
+    factory = get_session_factory(test_settings)
+    base_now = datetime(2026, 12, 18, 6, 0, tzinfo=UTC)
+
+    with factory() as db:
+        user = db.scalar(select(User).where(User.id == user_id))
+        assert user is not None
+        svc = StreakService(db)
+
+        # 1. Event older than 48h (49h ago): syncs event & card count but does NOT award XP or patch streak!
+        stale_ts = base_now - timedelta(hours=49)
+        stale_res = svc.record_activity_event(
+            user,
+            ActivityEventRequest(
+                client_event_id="stale-sync-49h",
+                event_type="card_review",
+                occurred_at=stale_ts,
+                count=5,
+            ),
+            now=base_now,
+        )
+        assert stale_res.deduplicated is False
+        assert stale_res.streak_backfill_ignored is True
+        assert stale_res.xp_awarded == 0
+        assert stale_res.streak.xp == 0
+        assert stale_res.streak.current == 0
+        assert stale_res.streak.last_active_date is None
+
+        stale_local_date = (stale_ts + timedelta(hours=7)).date()
+        stale_day_row = db.scalar(
+            select(DailyActivity).where(
+                DailyActivity.user_id == user_id,
+                DailyActivity.date == stale_local_date,
+            )
+        )
+        # Verify DailyActivity synced cards for audit/history without setting goal_met
+        assert stale_day_row is not None
+        assert stale_day_row.cards == 5
+        assert stale_day_row.goal_met is False
+
+        # Replaying same stale clientEventId is still idempotent
+        replay_stale = svc.record_activity_event(
+            user,
+            ActivityEventRequest(
+                client_event_id="stale-sync-49h",
+                event_type="card_review",
+                occurred_at=stale_ts,
+                count=5,
+            ),
+            now=base_now,
+        )
+        assert replay_stale.deduplicated is True
+
+        # 2. Boundary just past 48h (48h01m ago): also ignored for XP & streak
+        stale_48h1m = base_now - timedelta(hours=48, minutes=1)
+        boundary_stale = svc.record_activity_event(
+            user,
+            ActivityEventRequest(
+                client_event_id="stale-sync-48h1m",
+                event_type="lesson_complete",
+                occurred_at=stale_48h1m,
+            ),
+            now=base_now,
+        )
+        assert boundary_stale.streak_backfill_ignored is True
+        assert boundary_stale.xp_awarded == 0
+        assert boundary_stale.streak.xp == 0
+
+        # 3. Event within 48h (25h ago -> yesterday local date): counts normally toward XP & active streak
+        valid_ts = base_now - timedelta(hours=25)
+        valid_res = svc.record_activity_event(
+            user,
+            ActivityEventRequest(
+                client_event_id="valid-sync-25h",
+                event_type="lesson_complete",
+                occurred_at=valid_ts,
+            ),
+            now=base_now,
+        )
+        assert valid_res.streak_backfill_ignored is False
+        assert valid_res.xp_awarded == 20
+        assert valid_res.streak.current == 1
+        assert valid_res.streak.longest == 1
+        assert valid_res.streak.xp == 30  # 20 lesson + 10 goal bonus
+
+        # 3. Timezone change cooldown: 1 change every 7 days
+        tz1 = svc.update_timezone(user, "America/New_York", now=base_now)
+        assert tz1.timezone == "America/New_York"
+        assert tz1.current == 1
+
+        # Same timezone re-save does not fail
+        assert svc.update_timezone(user, "America/New_York", now=base_now).timezone == "America/New_York"
+
+        # Within 7 days (day +6) -> blocked with 429 TIMEZONE_CHANGE_COOLDOWN
+        with pytest.raises(AppError) as exc_info:
+            svc.update_timezone(user, "Asia/Tokyo", now=base_now + timedelta(days=6))
+        assert exc_info.value.status_code == 429
+        assert exc_info.value.code == "TIMEZONE_CHANGE_COOLDOWN"
+
+        # After 7 days + 1 minute -> allowed again
+        tz2 = svc.update_timezone(
+            user, "Asia/Tokyo", now=base_now + timedelta(days=7, minutes=1)
+        )
+        assert tz2.timezone == "Asia/Tokyo"
+
+    # API test for HTTP 429 on immediate repeat timezone switch
+    _login_user(client, "tz-http@kotoba.vn")
+    assert (
+        client.patch(
+            "/api/v1/profile/timezone", json={"timezone": "America/New_York"}
+        ).status_code
+        == 200
+    )
+    blocked = client.patch(
+        "/api/v1/profile/timezone", json={"timezone": "Asia/Tokyo"}
+    )
+    assert blocked.status_code == 429
+    assert blocked.json()["error"]["code"] == "TIMEZONE_CHANGE_COOLDOWN"

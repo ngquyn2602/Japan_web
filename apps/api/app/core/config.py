@@ -35,6 +35,7 @@ class Settings(BaseSettings):
     app_version: str = "2.0.0"
     app_env: str = Field(default="development", alias="APP_ENV")
     log_level: str = Field(default="INFO", alias="LOG_LEVEL")
+    seed_on_startup: bool = Field(default=False, alias="SEED_ON_STARTUP")
 
     # CORS
     cors_origins_raw: str = Field(
@@ -116,8 +117,26 @@ class Settings(BaseSettings):
         )
 
 
+def assert_development_seed_allowed(settings: Settings) -> None:
+    """Refuse to run demo/test database seeding outside APP_ENV=development."""
+    app_env = settings.app_env.strip().lower()
+    raw_env = os.environ.get("ENV", "").strip().lower()
+    raw_node_env = os.environ.get("NODE_ENV", "").strip().lower()
+    if (
+        app_env != "development"
+        or settings.is_production
+        or raw_env in {"production", "staging", "test"}
+        or raw_node_env in {"production", "staging", "test"}
+    ):
+        raise RuntimeError(
+            "Refusing to run seed outside APP_ENV=development."
+        )
+
+
 def validate_production_security(settings: Settings) -> None:
-    """Fail closed in production if unsafe dev flags or placeholder secrets remain."""
+    """Fail closed at startup on unsafe dev flags, placeholder secrets, or non-dev seed."""
+    if settings.seed_on_startup:
+        assert_development_seed_allowed(settings)
     if not settings.is_production:
         return
     if settings.demo_otp_code.strip():

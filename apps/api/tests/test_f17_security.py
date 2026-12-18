@@ -5,14 +5,20 @@ from __future__ import annotations
 import io
 import logging
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from unittest.mock import patch
 
 import jwt as pyjwt
+import pytest
+from alembic import command
+from alembic.config import Config
 from app.core.config import Settings
 from app.core.logging import JsonLogFormatter, scrub_log_fields
 from app.db.models import User
 from app.db.session import get_session_factory
+from app.main import create_app
 from app.middleware.rate_limit import rate_limiter
+from app.scripts.seed import run_seed
 from app.services.mailer_service import MailerService
 from fastapi.testclient import TestClient
 from sqlalchemy import select
@@ -230,3 +236,70 @@ def test_data_export_and_account_deletion_cascade(
     factory = get_session_factory(test_settings)
     with factory() as db:
         assert db.scalar(select(User).where(User.id == user_info["user_id"])) is None
+
+
+def test_seed_startup_and_dev_otp_hint_only_allowed_in_development(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # 1. Startup fails closed when SEED_ON_STARTUP=true outside APP_ENV=development
+    with pytest.raises(RuntimeError, match="APP_ENV=development"):
+        create_app(Settings(APP_ENV="test", SEED_ON_STARTUP=True))
+
+    with pytest.raises(RuntimeError, match="APP_ENV=development"):
+        create_app(
+            Settings(
+                APP_ENV="production",
+                SEED_ON_STARTUP=True,
+                COOKIE_SECURE=True,
+                JWT_SECRET="prod_jwt_secret_minimum_32_characters_long_unique",  # noqa: S106
+                AUTH_SECRET="prod_auth_secret_minimum_32_characters_long_unique",  # noqa: S106
+            )
+        )
+
+    # 2. seed.run_seed refuses test / staging / production even if invoked directly
+    for forbidden_env in ("test", "staging", "production"):
+        with pytest.raises(RuntimeError, match="APP_ENV=development"):
+            run_seed(
+                Settings(
+                    APP_ENV=forbidden_env,
+                    KOTOBA_DATABASE_URL=f"sqlite:///{(tmp_path / 'blocked.db').as_posix()}",
+                    COOKIE_SECURE=forbidden_env == "production",
+                    JWT_SECRET="prod_jwt_secret_minimum_32_characters_long_unique",  # noqa: S106
+                    AUTH_SECRET="prod_auth_secret_minimum_32_characters_long_unique",  # noqa: S106
+                )
+            )
+
+    # 3. Also refuses even if APP_ENV=development when ENV/NODE_ENV=production
+    monkeypatch.setenv("NODE_ENV", "production")
+    with pytest.raises(RuntimeError, match="APP_ENV=development"):
+        run_seed(
+            Settings(
+                APP_ENV="development",
+                KOTOBA_DATABASE_URL=f"sqlite:///{(tmp_path / 'env_conflict.db').as_posix()}",
+            )
+        )
+    monkeypatch.delenv("NODE_ENV", raising=False)
+
+    # 4. MailerService never writes dev_otp_hint.txt in test or staging
+    with patch.object(Path, "write_text") as mock_write:
+        MailerService(Settings(APP_ENV="test", EMAIL_PROVIDER="console")).send_otp(
+            email="hint-test@kotoba.vn", code="111222"
+        )
+        MailerService(Settings(APP_ENV="staging", EMAIL_PROVIDER="console")).send_otp(
+            email="hint-stage@kotoba.vn", code="333444"
+        )
+        mock_write.assert_not_called()
+
+    # 5. Explicitly allowed when APP_ENV=development cleanly populates isolated DB
+    dev_db = tmp_path / "dev_seed.db"
+    dev_settings = Settings(
+        APP_ENV="development",
+        KOTOBA_DATABASE_URL=f"sqlite:///{dev_db.as_posix()}",
+    )
+    alembic_cfg = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
+    alembic_cfg.set_main_option("sqlalchemy.url", dev_settings.database_url_sync)
+    command.upgrade(alembic_cfg, "head")
+    run_seed(dev_settings)
+    with get_session_factory(dev_settings)() as db:
+        emails = {u.email for u in db.scalars(select(User))}
+        assert {"streak6@kotoba.vn", "streak29@kotoba.vn", "newcomer@kotoba.vn"} <= emails

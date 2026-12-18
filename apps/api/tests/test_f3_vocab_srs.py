@@ -293,3 +293,50 @@ def test_f3_queue_orders_due_before_new_and_enforces_daily_limits(
     assert q["queue"][0]["id"] == ids[3]
     assert q["queue"][0]["state"] == "learning"
     assert all(row["state"] == "new" for row in q["queue"][1:])
+
+
+def test_f3_stale_offline_reviews_sync_srs_without_patching_streak(
+    client: TestClient,
+) -> None:
+    _login_user(client, "offline-srs@kotoba.vn")
+    created_ids: list[str] = []
+    for idx in range(5):
+        res = client.post(
+            "/api/v1/vocab",
+            json={
+                "word": f"sync-{idx}",
+                "reading": f"s-{idx}",
+                "meaningVi": f"đồng bộ {idx}",
+                "level": "N4",
+            },
+        )
+        assert res.status_code == 200
+        created_ids.append(res.json()["data"]["id"])
+
+    stale_reviewed_at = (datetime.now(UTC) - timedelta(hours=72)).isoformat()
+    sync_res = client.post(
+        "/api/v1/srs/reviews",
+        json={
+            "items": [
+                {
+                    "userVocabId": uid,
+                    "grade": "good",
+                    "durationMs": 1500,
+                    "mode": "flashcard",
+                    "clientEventId": f"old-rev-{idx}",
+                    "reviewedAt": stale_reviewed_at,
+                }
+                for idx, uid in enumerate(created_ids)
+            ],
+            "inSession": False,
+        },
+    )
+    assert sync_res.status_code == 200
+    body = sync_res.json()["data"]
+    assert body["processed"] == 5
+    # SM-2 state updated from sync...
+    assert all(r["reps"] == 1 and r["intervalDays"] == 1 for r in body["results"])
+    # ...but >48h backfill NEVER grants XP or patches streak!
+    assert body["streak"]["current"] == 0
+    assert body["streak"]["xp"] == 0
+    assert body["streak"]["checkedInToday"] is False

@@ -37,6 +37,8 @@ test-results/
 # Local data volumes and heavy assets (never in git)
 apps/web/.data/
 apps/api/.data/
+dev_otp_hint.txt
+kotoba_api.db*
 /local-data/
 /docker-data/
 /pgdata/

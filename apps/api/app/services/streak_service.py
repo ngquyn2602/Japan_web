@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from datetime import UTC, date, datetime, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -11,7 +12,7 @@ from sqlalchemy.orm import Session
 from app.core.errors import AppError
 from app.db.f1_models import ActivityEvent, AppSetting, DailyActivity
 from app.db.learning_models import UserProfile, UserStreak
-from app.db.models import User
+from app.db.models import User, new_uuid
 from app.repositories.learning_repo import LearningRepository
 from app.schemas.streak import (
     ActivityEventRequest,
@@ -35,6 +36,8 @@ DEFAULT_STREAK_THRESHOLDS: dict[str, int] = {
     "max_freezes": 2,
 }
 DAILY_CARD_XP_CAP = 100
+STREAK_BACKFILL_MAX_AGE = timedelta(hours=48)
+TIMEZONE_CHANGE_COOLDOWN = timedelta(days=7)
 
 
 def _ensure_utc(ts: datetime | None) -> datetime:
@@ -84,8 +87,43 @@ class StreakService:
             return profile.timezone
         return DEFAULT_TIMEZONE
 
-    def update_timezone(self, user: User, timezone_name: str) -> StreakSummaryPayload:
-        validate_timezone(timezone_name)
+    def update_timezone(
+        self,
+        user: User,
+        timezone_name: str,
+        *,
+        now: datetime | None = None,
+    ) -> StreakSummaryPayload:
+        server_now = _ensure_utc(now)
+        cleaned = timezone_name.strip()
+        validate_timezone(cleaned)
+
+        current_tz = self.get_user_timezone(user.id)
+        if cleaned == current_tz:
+            return self.get_streak(user, now=server_now)
+
+        last_change = self.db.scalar(
+            select(ActivityEvent)
+            .where(
+                ActivityEvent.user_id == user.id,
+                ActivityEvent.event_type == "timezone_change",
+            )
+            .order_by(ActivityEvent.occurred_at.desc())
+            .limit(1)
+        )
+        if last_change is not None:
+            elapsed = server_now - _ensure_utc(last_change.occurred_at)
+            if elapsed < TIMEZONE_CHANGE_COOLDOWN:
+                remaining = TIMEZONE_CHANGE_COOLDOWN - elapsed
+                retry_days = max(1, math.ceil(remaining.total_seconds() / 86_400))
+                raise AppError(
+                    f"Bạn chỉ có thể đổi múi giờ tối đa 1 lần mỗi 7 ngày. Vui lòng thử lại sau {retry_days} ngày.",
+                    status_code=429,
+                    code="TIMEZONE_CHANGE_COOLDOWN",
+                    details={"retryAfterSeconds": int(remaining.total_seconds())},
+                    headers={"Retry-After": str(int(remaining.total_seconds()))},
+                )
+
         profile = self.repo.get_profile(user.id)
         if profile is None:
             profile = UserProfile(
@@ -93,13 +131,25 @@ class StreakService:
                 goals=[],
                 target_level="N5",
                 daily_goal_minutes=20,
-                timezone=timezone_name.strip(),
+                timezone=cleaned,
             )
             self.db.add(profile)
         else:
-            profile.timezone = timezone_name.strip()
+            profile.timezone = cleaned
+
+        self.db.add(
+            ActivityEvent(
+                user_id=user.id,
+                client_event_id=f"tz-change:{new_uuid()}",
+                event_type="timezone_change",
+                occurred_at=server_now,
+                local_date=local_date_for(server_now, cleaned),
+                timezone=cleaned,
+                metadata_json={"previousTimezone": current_tz, "nextTimezone": cleaned},
+            )
+        )
         self.db.commit()
-        return self.get_streak(user)
+        return self.get_streak(user, now=server_now)
 
     def _get_or_create_daily(self, user_id: str, day: date) -> DailyActivity:
         row = self.db.scalar(
@@ -334,6 +384,7 @@ class StreakService:
                 code="EVENT_TOO_OLD",
             )
 
+        within_backfill_window = occurred_ts >= (server_now - STREAK_BACKFILL_MAX_AGE)
         event_date = local_date_for(occurred_ts, tz_name)
         streak = self.repo.get_or_create_streak(user.id)
         activity = self._get_or_create_daily(user.id, event_date)
@@ -344,26 +395,27 @@ class StreakService:
         words_delta = body.count if body.event_type == "word_save" else 0
         minutes_delta = max(0, round(body.duration_seconds / 60))
 
-        if body.event_type == "manual_checkin" and not self._meets_threshold(
-            activity, thresholds
+        if body.event_type == "manual_checkin" and (
+            not within_backfill_window or not self._meets_threshold(activity, thresholds)
         ):
             raise AppError(
-                "Chưa đạt ngưỡng học tối thiểu hôm nay (5 thẻ, 1 bài học, hoặc 1 bài đọc + lưu 1 từ).",
+                "Chưa đạt ngưỡng học tối thiểu trong 48 giờ gần nhất (5 thẻ, 1 bài học, hoặc 1 bài đọc + lưu 1 từ).",
                 status_code=400,
                 code="CHECKIN_THRESHOLD_NOT_MET",
             )
 
         xp_awarded = 0
-        if body.event_type == "card_review":
-            raw_card_xp = body.count * 2
-            remaining_cap = max(0, DAILY_CARD_XP_CAP - activity.xp_from_cards)
-            xp_awarded = min(raw_card_xp, remaining_cap)
-            activity.xp_from_cards += xp_awarded
-            streak.today_reviews += body.count
-        elif body.event_type == "lesson_complete":
-            xp_awarded = 20
-        elif body.event_type == "article_read":
-            xp_awarded = 15
+        if within_backfill_window:
+            if body.event_type == "card_review":
+                raw_card_xp = body.count * 2
+                remaining_cap = max(0, DAILY_CARD_XP_CAP - activity.xp_from_cards)
+                xp_awarded = min(raw_card_xp, remaining_cap)
+                activity.xp_from_cards += xp_awarded
+                streak.today_reviews += body.count
+            elif body.event_type == "lesson_complete":
+                xp_awarded = 20
+            elif body.event_type == "article_read":
+                xp_awarded = 15
 
         activity.xp += xp_awarded
         activity.cards += cards_delta
@@ -374,7 +426,7 @@ class StreakService:
         streak.xp += xp_awarded
 
         newly_unlocked: list[str] = []
-        if self._meets_threshold(activity, thresholds):
+        if within_backfill_window and self._meets_threshold(activity, thresholds):
             newly_unlocked = self._apply_checkin_for_date(
                 streak=streak,
                 activity=activity,
@@ -382,6 +434,12 @@ class StreakService:
                 occurred_ts=occurred_ts,
                 thresholds=thresholds,
             )
+
+        event_meta: dict[str, object] = {}
+        if body.target_id:
+            event_meta["targetId"] = body.target_id
+        if not within_backfill_window:
+            event_meta["streakBackfillIgnored"] = True
 
         event_row = ActivityEvent(
             user_id=user.id,
@@ -396,7 +454,7 @@ class StreakService:
             articles_read_delta=articles_delta,
             words_saved_delta=words_delta,
             minutes_delta=minutes_delta,
-            metadata_json={"targetId": body.target_id} if body.target_id else {},
+            metadata_json=event_meta,
         )
         self.db.add(event_row)
         self.db.commit()
@@ -419,6 +477,7 @@ class StreakService:
             event_type=event_row.event_type,
             deduplicated=False,
             xp_awarded=xp_awarded,
+            streak_backfill_ignored=not within_backfill_window,
             newly_unlocked=newly_unlocked,
             streak=summary,
         )

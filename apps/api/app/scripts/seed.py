@@ -9,7 +9,7 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.config import get_settings
+from app.core.config import Settings, assert_development_seed_allowed, get_settings
 from app.db.f1_models import DailyActivity
 from app.db.f2_models import PonItem
 from app.db.f3_models import UserVocab, VocabItem
@@ -182,9 +182,10 @@ def _seed_test_persona(
     PonService.sync_streak_unlocks(db, user_id=user.id, streak_days=streak_days)
 
 
-def run_seed() -> None:
-    """Seed admin, demo learner, and Sprint 1 personas (newcomer, 6-day streak, 29-day streak)."""
-    settings = get_settings()
+def run_seed(settings_override: Settings | None = None) -> None:
+    """Seed admin, demo learner, and Sprint 1 personas strictly in APP_ENV=development."""
+    settings = settings_override or get_settings()
+    assert_development_seed_allowed(settings)
     session_factory = get_session_factory(settings)
     admin_email = os.environ.get("SEED_ADMIN_EMAIL", "admin@kotoba.vn").strip().lower()
     learner_email = os.environ.get("SEED_LEARNER_EMAIL", "demo@kotoba.vn").strip().lower()

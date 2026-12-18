@@ -79,5 +79,6 @@ class ActivityEventResultPayload(ApiModel):
     event_type: str
     deduplicated: bool
     xp_awarded: int
+    streak_backfill_ignored: bool = False
     newly_unlocked: list[str]
     streak: StreakSummaryPayload

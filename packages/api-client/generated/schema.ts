@@ -868,6 +868,11 @@ export interface components {
             /** Newlyunlocked */
             newlyUnlocked: string[];
             streak: components["schemas"]["StreakSummaryPayload"];
+            /**
+             * Streakbackfillignored
+             * @default false
+             */
+            streakBackfillIgnored: boolean;
             /** Xpawarded */
             xpAwarded: number;
         };
