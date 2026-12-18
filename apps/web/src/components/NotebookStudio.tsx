@@ -494,7 +494,7 @@ export function NotebookStudio({
               className={`min-h-[44px] rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-sky-dark)] ${
                 tab === item.id
                   ? "bg-[var(--color-brand)] text-white shadow-xs"
-                  : "border border-[var(--color-line)] bg-[var(--color-card)] text-[var(--color-ink)] hover:bg-[var(--color-sky-soft)]"
+                  : "border border-[var(--color-line)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:bg-[var(--color-sky-soft)]"
               }`}
             >
               {item.label}
@@ -532,7 +532,7 @@ export function NotebookStudio({
           ) : (
             <>
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-                <div className="lg:col-span-5 rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-4 space-y-3">
+                <div className="lg:col-span-5 rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-4 space-y-3">
                   <p className="text-xs font-extrabold uppercase text-[var(--color-sky-dark)]">
                     Tìm kiếm &amp; lọc sổ từ
                   </p>
@@ -595,7 +595,7 @@ export function NotebookStudio({
                     setCustomMeaning("");
                     setCustomHanViet("");
                   }}
-                  className="lg:col-span-7 rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-4 space-y-3"
+                  className="lg:col-span-7 rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-4 space-y-3"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-xs font-extrabold uppercase text-[var(--color-sky-dark)]">
@@ -673,7 +673,7 @@ export function NotebookStudio({
               {showImport && (
                 <form
                   onSubmit={(e) => void handleImportVocab(e)}
-                  className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-4 space-y-3"
+                  className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-4 space-y-3"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h2 className="text-sm font-extrabold text-[var(--color-ink)]">
@@ -725,7 +725,7 @@ export function NotebookStudio({
               )}
 
               {filteredEntries.length === 0 ? (
-                <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-8 text-center text-sm text-[var(--color-ink-muted)]">
+                <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-8 text-center text-sm text-[var(--color-ink-muted)]">
                   Chưa có từ nào khớp bộ lọc. Bạn có thể bấm lưu từ trong bài đọc, bài học, import CSV hoặc qua tab Tra từ điển.
                 </div>
               ) : (
@@ -733,7 +733,7 @@ export function NotebookStudio({
                   {filteredEntries.map((entry) => (
                     <div
                       key={entry.id}
-                      className="flex flex-col justify-between rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-4 shadow-xs"
+                      className="flex flex-col justify-between rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-4 shadow-xs"
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2 text-xs font-bold">
@@ -802,7 +802,7 @@ export function NotebookStudio({
       {/* Dictionary Lookup Tab */}
       {tab === "dictionary" && (
         <div className="space-y-6">
-          <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-4 flex flex-col sm:flex-row gap-3">
+          <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-4 flex flex-col sm:flex-row gap-3">
             <input
               type="search"
               value={dictQuery}
@@ -830,7 +830,7 @@ export function NotebookStudio({
             {dictionaryMatches.vocabHits.map((v) => (
               <div
                 key={v.id}
-                className="flex flex-col justify-between rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-4 shadow-xs"
+                className="flex flex-col justify-between rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-4 shadow-xs"
               >
                 <div>
                   <div className="flex items-center justify-between">
@@ -875,7 +875,7 @@ export function NotebookStudio({
                       notes: v.romaji ? `Romaji: ${v.romaji}` : "",
                     })
                   }
-                  className="mt-3 min-h-[42px] w-full rounded-xl border border-[var(--color-sky)] bg-[var(--color-card)] px-3 py-1.5 text-xs font-bold text-[var(--color-sky-dark)] hover:bg-[var(--color-sky-soft)] disabled:opacity-50"
+                  className="mt-3 min-h-[42px] w-full rounded-xl border border-[var(--color-sky)] bg-[var(--color-surface)] px-3 py-1.5 text-xs font-bold text-[var(--color-sky-dark)] hover:bg-[var(--color-sky-soft)] disabled:opacity-50"
                 >
                   + Lưu vào Sổ từ
                 </button>
@@ -892,7 +892,7 @@ export function NotebookStudio({
                 {dictionaryMatches.kanjiHits.map((k) => (
                   <div
                     key={k.literal}
-                    className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-4"
+                    className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-4"
                   >
                     <div className="flex items-center gap-3">
                       <span
@@ -931,7 +931,7 @@ export function NotebookStudio({
             />
           ) : (
             <>
-              <div className="mx-auto max-w-2xl rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="mx-auto max-w-2xl rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-[var(--color-ink)]">
                   <span className="rounded-full bg-[var(--color-sky-soft)] px-2.5 py-1 text-[var(--color-sky-dark)]">
                     Đến hạn: {dueCount}
@@ -974,7 +974,7 @@ export function NotebookStudio({
               </div>
 
               {!currentSrsCard ? (
-                <div className="mx-auto max-w-2xl rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-8 text-center space-y-3">
+                <div className="mx-auto max-w-2xl rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-8 text-center space-y-3">
                   <p className="text-base font-extrabold text-[var(--color-ink)]">
                     {reviewedInSession > 0
                       ? `Bạn đã hoàn thành ${reviewedInSession} lượt ôn thẻ trong phiên này!`
@@ -1003,7 +1003,7 @@ export function NotebookStudio({
                     </div>
                   )}
 
-                  <div className="rounded-3xl border-2 border-[var(--color-line)] bg-[var(--color-card)] p-6 sm:p-8 text-center shadow-xs space-y-4">
+                  <div className="rounded-3xl border-2 border-[var(--color-line)] bg-[var(--color-surface)] p-6 sm:p-8 text-center shadow-xs space-y-4">
                     <p
                       className="font-ja text-4xl font-bold text-[var(--color-ink)]"
                       lang="ja"
@@ -1162,7 +1162,7 @@ export function NotebookStudio({
               {/* Configurable daily SRS limits */}
               <form
                 onSubmit={(e) => void handleSaveLimits(e)}
-                className="mx-auto max-w-2xl rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
+                className="mx-auto max-w-2xl rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
               >
                 <div className="grid grid-cols-2 gap-3 flex-1">
                   <label className="text-xs font-bold text-[var(--color-ink-muted)]">

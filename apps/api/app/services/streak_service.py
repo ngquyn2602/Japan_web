@@ -7,6 +7,7 @@ from datetime import UTC, date, datetime, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
@@ -175,9 +176,19 @@ class StreakService:
             )
         )
         if row is None:
-            row = DailyActivity(user_id=user_id, date=day)
-            self.db.add(row)
-            self.db.flush()
+            try:
+                with self.db.begin_nested():
+                    row = DailyActivity(user_id=user_id, date=day)
+                    self.db.add(row)
+                    self.db.flush()
+            except IntegrityError:
+                row = self.db.scalar(
+                    select(DailyActivity).where(
+                        DailyActivity.user_id == user_id,
+                        DailyActivity.date == day,
+                    )
+                )
+                assert row is not None
         return row
 
     @staticmethod

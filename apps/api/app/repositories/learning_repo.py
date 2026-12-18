@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.db.learning_models import (
@@ -56,9 +57,16 @@ class LearningRepository:
     def get_or_create_streak(self, user_id: str) -> UserStreak:
         streak = self.db.scalar(select(UserStreak).where(UserStreak.user_id == user_id))
         if streak is None:
-            streak = UserStreak(user_id=user_id)
-            self.db.add(streak)
-            self.db.flush()
+            try:
+                with self.db.begin_nested():
+                    streak = UserStreak(user_id=user_id)
+                    self.db.add(streak)
+                    self.db.flush()
+            except IntegrityError:
+                streak = self.db.scalar(
+                    select(UserStreak).where(UserStreak.user_id == user_id)
+                )
+                assert streak is not None
         return streak
 
     # --- Attempts ---

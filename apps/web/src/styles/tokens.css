@@ -159,6 +159,10 @@
     --jp-neutral-600: #cfe0f4;
     --jp-neutral-700: #e4eefb;
     --jp-neutral-900: #f5f9ff;
+    --color-ink: #f5f9ff;
+    --color-ink-muted: #cfe0f4;
+    --color-sky-soft: #152b4f;
+    --color-sky-dark: #93c5fd;
   }
 }
 
